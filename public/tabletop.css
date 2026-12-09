@@ -135,3 +135,9 @@
 .venue #app{background:#09284c;position:relative;isolation:isolate}.venue #app:before{content:'';position:absolute;inset:15% 58% 10% 1%;background:url('/assets/brand/kv-shield.png') center/contain no-repeat;z-index:-1}.venue #app:has(.arena):before{display:none}
 .venue .harbour-shield{min-width:64px}.venue .tutorial-demo .harbour-shield{height:100%;aspect-ratio:1}.venue .harbour-shield .crest-count{font-size:clamp(18px,2vw,32px)}
 
+.venue #app:has(> .welcome) {
+  background: #061b3c url('/assets/brand/harbour.jpg') center / cover no-repeat;
+}
+.venue #app:has(> .welcome)::before {
+  content: none;
+}

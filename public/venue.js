@@ -14,7 +14,7 @@ function instructions() {
 function display() {
   let view = '';
   if (state.phase === 'welcome') {
-    view = `<main class="welcome"><div class="title-panel"><div class="eyebrow">Welcome to</div><h1>Insure <em>Right</em></h1><p>Read the policy. Choose three covered items.<br>Build your shield to win.</p><div class="mode">${mode(state.mode)} <i></i> 100-point target</div></div><div class="join-panel"><img src="/api/qr" alt="Scan to join on your phone"><div><h2>Scan to play</h2><p>Join from your phone on the same Wi-Fi.</p><strong>${esc(state.joinUrl)}</strong></div></div></main>`;
+    view = `<main class="welcome"><div class="title-panel"><div class="eyebrow">Welcome to</div><h1>Insure <em>Right</em></h1><p>Read the policy. Choose three covered items.<br>Build your shield to win.</p><div class="mode">${mode(state.mode)} <i></i> 100-point target</div></div><div class="join-panel"><img src="/api/qr" alt="Scan to join on your phone"><h2>Scan to play</h2></div></main>`;
   } else if (state.phase === 'tutorial') {
     view = `<main class="lobby"><div class="eyebrow">WELCOME, ${esc(state.name.toUpperCase())}</div><h1>How to play</h1>${instructions()}<div class="tutorial-demo"><span>◆</span>${shield(1)}</div><p>Tap “Let’s play” on your phone.</p></main>`;
   } else if (state.phase === 'round' || state.phase === 'result') {
