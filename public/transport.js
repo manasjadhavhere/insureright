@@ -4,7 +4,15 @@ function io(){
   const fire=(event,value)=>handlers.get(event)?.(value);
   async function request(cmd){
     const response=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cmd)});
-    if(!response.ok)throw Error('Game connection unavailable');
+    if(!response.ok){
+      const problem=await response.json().catch(()=>({}));
+      const messages={
+        STORAGE_CONFIG_MISSING:'Game setup incomplete. Configure Redis REST credentials in Vercel and redeploy.',
+        STORAGE_AUTH:'Game storage denied access. Check the Redis REST credentials in Vercel.',
+        GAME_UNAVAILABLE:'Game service unavailable. Check Vercel runtime logs for /api/game.'
+      };
+      throw Object.assign(Error('Game connection unavailable'),{notice:messages[problem.code]});
+    }
     const data=await response.json();
     window.gameClockOffset=data.now-Date.now();
     window.gameNeedsPin=data.pinRequired;
@@ -21,11 +29,12 @@ function io(){
     document.getElementById('connection-error')?.remove();
   }
   function send(cmd){
-    queue=queue.then(()=>request(cmd)).catch(()=>{
+    queue=queue.then(()=>request(cmd)).catch(error=>{
       connected=false;delay=1500;
-      if(!document.getElementById('connection-error')){
-        const notice=document.createElement('div');notice.id='connection-error';notice.textContent='Reconnecting to the game…';document.body.append(notice);
-      }
+      const notice=document.getElementById('connection-error') || document.createElement('div');
+      notice.id='connection-error';
+      notice.textContent=error.notice || 'Reconnecting to the game…';
+      if(!notice.isConnected)document.body.append(notice);
     });
     return queue;
   }
