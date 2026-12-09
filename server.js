@@ -1,0 +1,11 @@
+const express=require('express'), os=require('node:os'), path=require('node:path');
+const app=express(),port=Number(process.env.PORT||3000);
+const ip=Object.values(os.networkInterfaces()).flat().find(a=>a.family==='IPv4'&&!a.internal)?.address||'localhost';
+app.locals.origin=process.env.PUBLIC_URL||'http://'+ip+':'+port;
+app.use(express.json({limit:'4kb'}));
+app.post('/api/game',require('./api/game'));
+app.get('/api/qr',require('./api/qr'));
+app.use('/assets',express.static(path.join(__dirname,'assets')));
+app.use(express.static(path.join(__dirname,'public')));
+app.get(['/display','/play'],(req,res)=>res.sendFile(path.join(__dirname,'public/index.html')));
+app.listen(port,'0.0.0.0',()=>console.log('Display: http://localhost:'+port+'/display\nPhone: '+app.locals.origin+'/play'));

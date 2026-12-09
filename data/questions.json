@@ -1,0 +1,167 @@
+[
+  {
+    "id": "flooded-kirana",
+    "image": "/assets/questions/kirana.jpg",
+    "imageDescription": "A flooded neighbourhood kirana, with wet stock and a customer's scooter outside.",
+    "question": "Floodwater damaged this kirana store. Which three items can the owner claim for?",
+    "policy": "Flood-damaged stock owned by the kirana and held for sale.",
+    "options": [
+      {
+        "label": "Store-owned rice sacks",
+        "covered": true,
+        "explanation": "The rice sacks are store-owned stock held for sale.",
+        "art": 0
+      },
+      {
+        "label": "Store-owned biscuit cartons",
+        "covered": true,
+        "explanation": "The biscuit cartons are store-owned stock held for sale.",
+        "art": 1
+      },
+      {
+        "label": "Store-owned cooking oil tins",
+        "covered": true,
+        "explanation": "The oil tins are store-owned stock held for sale.",
+        "art": 2
+      },
+      {
+        "label": "Customer’s scooter",
+        "covered": false,
+        "explanation": "The scooter belongs to a customer and is not store stock held for sale.",
+        "art": 3
+      }
+    ]
+  },
+  {
+    "id": "bakery-fire",
+    "image": "/assets/questions/bakery.jpg",
+    "imageDescription": "A small bakery kitchen after a contained fire.",
+    "question": "A contained fire damaged this bakery. Which three items can be claimed?",
+    "policy": "Fire damage to bakery-owned kitchen equipment only.",
+    "options": [
+      {
+        "label": "Bakery oven",
+        "covered": true,
+        "explanation": "The oven is bakery-owned kitchen equipment.",
+        "art": 4
+      },
+      {
+        "label": "Bakery mixer",
+        "covered": true,
+        "explanation": "The mixer is bakery-owned kitchen equipment.",
+        "art": 5
+      },
+      {
+        "label": "Bakery dough sheeter",
+        "covered": true,
+        "explanation": "The dough sheeter is bakery-owned kitchen equipment.",
+        "art": 6
+      },
+      {
+        "label": "Employee’s phone",
+        "covered": false,
+        "explanation": "The phone belongs to an employee and is not bakery kitchen equipment.",
+        "art": 7
+      }
+    ]
+  },
+  {
+    "id": "stolen-av",
+    "image": "/assets/questions/storeroom.jpg",
+    "imageDescription": "An organiser finds AV equipment missing from a locked storeroom.",
+    "question": "Equipment has been stolen from the locked event storeroom. Which three items are covered?",
+    "policy": "Theft from this locked room of hired AV equipment listed on the event policy.",
+    "options": [
+      {
+        "label": "Listed hired projector",
+        "covered": true,
+        "explanation": "The projector is listed hired AV equipment.",
+        "art": 8
+      },
+      {
+        "label": "Listed hired speaker",
+        "covered": true,
+        "explanation": "The speaker is listed hired AV equipment.",
+        "art": 9
+      },
+      {
+        "label": "Listed hired microphone",
+        "covered": true,
+        "explanation": "The microphone is listed hired AV equipment.",
+        "art": 10
+      },
+      {
+        "label": "Visitor’s handbag",
+        "covered": false,
+        "explanation": "The handbag is a visitor’s possession, not listed hired AV equipment.",
+        "art": 11
+      }
+    ]
+  },
+  {
+    "id": "burst-pipe",
+    "image": "/assets/questions/flat.jpg",
+    "imageDescription": "A burst pipe floods a furnished living room.",
+    "question": "A burst pipe flooded this living room. Which three items can the resident claim for?",
+    "policy": "Water damage from this burst pipe to movable furniture owned by the resident.",
+    "options": [
+      {
+        "label": "Resident’s sofa",
+        "covered": true,
+        "explanation": "The sofa is movable furniture owned by the resident.",
+        "art": 12
+      },
+      {
+        "label": "Resident’s dining table",
+        "covered": true,
+        "explanation": "The table is movable furniture owned by the resident.",
+        "art": 13
+      },
+      {
+        "label": "Resident’s bookcase",
+        "covered": true,
+        "explanation": "The bookcase is movable furniture owned by the resident.",
+        "art": 14
+      },
+      {
+        "label": "Landlord’s fitted cabinets",
+        "covered": false,
+        "explanation": "The cabinets are fitted and belong to the landlord.",
+        "art": 15
+      }
+    ]
+  },
+  {
+    "id": "goods-transit",
+    "image": "/assets/questions/transit.jpg",
+    "imageDescription": "A delivery van carrying boxed electronics after a collision.",
+    "question": "A delivery van has collided. Which three damaged items are covered?",
+    "policy": "Collision damage to boxed electronics listed on this shipment.",
+    "options": [
+      {
+        "label": "Listed boxed monitors",
+        "covered": true,
+        "explanation": "The monitors are boxed electronics listed on the shipment.",
+        "art": 16
+      },
+      {
+        "label": "Listed boxed keyboards",
+        "covered": true,
+        "explanation": "The keyboards are boxed electronics listed on the shipment.",
+        "art": 17
+      },
+      {
+        "label": "Listed boxed routers",
+        "covered": true,
+        "explanation": "The routers are boxed electronics listed on the shipment.",
+        "art": 18
+      },
+      {
+        "label": "Driver’s personal laptop",
+        "covered": false,
+        "explanation": "The driver’s personal laptop is not boxed electronics listed on this shipment.",
+        "art": 19
+      }
+    ]
+  }
+]

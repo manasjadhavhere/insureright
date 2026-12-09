@@ -1,0 +1,118 @@
+const starterArt = new Map([
+  [
+    "Store-owned rice sacks",
+    0
+  ],
+  [
+    "Store-owned biscuit cartons",
+    1
+  ],
+  [
+    "Store-owned cooking oil tins",
+    2
+  ],
+  [
+    "Customer’s scooter",
+    3
+  ],
+  [
+    "Bakery oven",
+    4
+  ],
+  [
+    "Bakery mixer",
+    5
+  ],
+  [
+    "Bakery dough sheeter",
+    6
+  ],
+  [
+    "Employee’s phone",
+    7
+  ],
+  [
+    "Listed hired projector",
+    8
+  ],
+  [
+    "Listed hired speaker",
+    9
+  ],
+  [
+    "Listed hired microphone",
+    10
+  ],
+  [
+    "Visitor’s handbag",
+    11
+  ],
+  [
+    "Resident’s sofa",
+    12
+  ],
+  [
+    "Resident’s dining table",
+    13
+  ],
+  [
+    "Resident’s bookcase",
+    14
+  ],
+  [
+    "Landlord’s fitted cabinets",
+    15
+  ],
+  [
+    "Listed boxed monitors",
+    16
+  ],
+  [
+    "Listed boxed keyboards",
+    17
+  ],
+  [
+    "Listed boxed routers",
+    18
+  ],
+  [
+    "Driver’s personal laptop",
+    19
+  ]
+]);
+function itemFace(option) {
+  const art = Number.isInteger(option.art) ? option.art : starterArt.get(option.label);
+  if (!(art >= 0 && art < 20)) return '<span class="policy-seal" aria-hidden="true">§</span>';
+  const column = art % 4;
+  const row = Math.floor(art / 4);
+  return `<span class="card-illustration" aria-hidden="true" style="background-position:${column * 100 / 3}% ${row * 25}%"></span>`;
+}
+function harbourShield(count) {
+  return `<div class="shield harbour-shield" aria-label="${count} of 3 covered">
+    <div class="floating-crest"><img src="/assets/brand/kv-shield.png" alt=""><div class="crest-glass" style="--charge:${count/3*100}%"><i></i></div></div>
+    <span class="crest-count">${count}<small>/3</small></span></div>`;
+}
+function animateCardToShield(card, target) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const from = card.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const copy = card.cloneNode(true);
+  copy.removeAttribute('data-id');
+  copy.setAttribute('aria-hidden', 'true');
+  copy.disabled = true;
+  copy.className = 'answer flying-card';
+  Object.assign(copy.style, {
+    position:'fixed', left:from.left+'px', top:from.top+'px',
+    width:from.width+'px', height:from.height+'px', pointerEvents:'none',
+    transform:'none', zIndex:100, margin:0
+  });
+  document.body.append(copy);
+  const dx = to.left + to.width/2 - from.left - from.width/2;
+  const dy = to.top + to.height/2 - from.top - from.height/2;
+  const flight = copy.animate([
+    {transform:'scale(1)',opacity:1},
+    {transform:`translate(${dx}px,${dy}px) rotate(9deg) scale(.12)`,opacity:0}
+  ],{duration:220,easing:'ease-in',fill:'forwards'});
+  flight.finished.then(()=>copy.remove(),()=>copy.remove());
+}
+

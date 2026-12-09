@@ -1,0 +1,1 @@
+{"name":"insure-right","version":"1.0.0","private":true,"scripts":{"start":"node server.js","test":"node --test","build":"node scripts/build.cjs"},"dependencies":{"@fontsource/barlow":"^5.3.1","@fontsource/barlow-condensed":"^5.3.1","express":"^5.2.1","qrcode":"^1.5.4","socket.io":"^4.8.3"},"devDependencies":{"playwright":"^1.65.2"}}

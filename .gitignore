@@ -1,0 +1,8 @@
+node_modules/
+test-display.png
+test-phone.png
+data/test-bank.json
+dist/
+.vercel/
+.env*
+test-player-wide.png
