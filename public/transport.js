@@ -1,9 +1,16 @@
 function io(){
   const handlers=new Map();
   let queue=Promise.resolve(), last='', connected=false, delay=320, cueSequence=0;
+  let pendingCommands = 0;
+  let pollController;
   const fire=(event,value)=>handlers.get(event)?.(value);
-  async function request(cmd){
-    const response=await fetch('/api/game',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(cmd)});
+  function post(cmd, signal){
+    return fetch('/api/game',{
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cmd), signal
+    });
+  }
+  async function request(cmd, signal){
+    const response=await post(cmd, signal);
     if(!response.ok){
       const problem=await response.json().catch(()=>({}));
       const messages={
@@ -14,6 +21,7 @@ function io(){
       throw Object.assign(Error('Game connection unavailable'),{notice:messages[problem.code]});
     }
     const data=await response.json();
+    if(signal?.aborted)return;
     window.gameClockOffset=data.now-Date.now();
     window.gameNeedsPin=data.pinRequired;
     if(!connected){connected=true;fire('connect');}
@@ -28,21 +36,45 @@ function io(){
     delay=s.phase==='welcome'?800:320;
     document.getElementById('connection-error')?.remove();
   }
+  function showConnectionError(error){
+    connected=false;delay=1500;
+    const notice=document.getElementById('connection-error') || document.createElement('div');
+    notice.id='connection-error';
+    notice.textContent=error.notice || 'Reconnecting to the game…';
+    if(!notice.isConnected)document.body.append(notice);
+  }
   function send(cmd){
-    queue=queue.then(()=>request(cmd)).catch(error=>{
-      connected=false;delay=1500;
-      const notice=document.getElementById('connection-error') || document.createElement('div');
-      notice.id='connection-error';
-      notice.textContent=error.notice || 'Reconnecting to the game…';
-      if(!notice.isConnected)document.body.append(notice);
-    });
+    // Stop stale reads and send gameplay commands independently of sound cues.
+    pendingCommands++;
+    pollController?.abort();
+    queue=queue
+      .then(()=>request(cmd, AbortSignal.timeout?.(8000)))
+      .catch(showConnectionError)
+      .finally(()=>{
+        pendingCommands--;
+        if(cmd.event==='choose')fire('chooseSettled');
+      });
     return queue;
   }
-  async function poll(){await send({event:'state'});setTimeout(poll,delay);}
+  async function poll(){
+    if(!pendingCommands){
+      const controller=new AbortController();
+      pollController=controller;
+      const timeout=setTimeout(()=>controller.abort(new Error('Game request timed out')),8000);
+      try{await request({event:'state'}, controller.signal);}
+      catch(error){if(!controller.signal.aborted || controller.signal.reason?.name!=='AbortError')showConnectionError(error);}
+      finally{clearTimeout(timeout);pollController=undefined;}
+    }
+    setTimeout(poll,delay);
+  }
   setTimeout(poll,0);
   return {on:(event,fn)=>handlers.set(event,fn),emit(event,value){
     const cmd={event,...(typeof value==='object'?value:{token:value}),round:state.round};
     if(event==='reset' && window.gameNeedsPin){cmd.pin=prompt('Operator PIN');if(!cmd.pin)return;}
+    if(event==='cue'){
+      post(cmd, AbortSignal.timeout?.(4000)).then(r=>r.body?.cancel()).catch(()=>{});
+      return;
+    }
     send(cmd);
   }};
 }

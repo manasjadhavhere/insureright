@@ -89,8 +89,19 @@ function itemFace(option) {
 }
 function harbourShield(count) {
   return `<div class="shield harbour-shield" aria-label="${count} of 3 covered">
-    <div class="floating-crest"><img src="/assets/brand/sapphire-shield.png" alt=""><div class="crest-glass" style="--charge:${count/3*100}%"><i></i></div></div>
-    <span class="crest-count">${count}<small>/3</small></span></div>`;
+    <div class="floating-crest">
+      <img src="/assets/brand/sapphire-shield.png" alt="">
+      <div class="crest-glass" style="--charge:${count/3*100}%"><div class="crest-fill"></div></div>
+      <span class="crest-count"><b>${count}</b><small>/3</small></span>
+    </div></div>`;
+}
+function playShieldImpact(shield) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  shield.animate([
+    {transform:'scale(1)'},
+    {transform:'scale(1.045,.97)',filter:'drop-shadow(0 0 10px #aeeaffb3)',offset:.36},
+    {transform:'scale(1)'}
+  ],{duration:240,easing:'ease-out'});
 }
 function animateCardToShield(card, target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -112,7 +123,7 @@ function animateCardToShield(card, target) {
   const flight = copy.animate([
     {transform:'scale(1)',opacity:1},
     {transform:`translate(${dx}px,${dy}px) rotate(9deg) scale(.12)`,opacity:0}
-  ],{duration:220,easing:'ease-in',fill:'forwards'});
+  ],{duration:145,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
   flight.finished.then(()=>copy.remove(),()=>copy.remove());
 }
 

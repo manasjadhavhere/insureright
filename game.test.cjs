@@ -41,3 +41,45 @@ test('wide controller art, legacy card data, and audio controls', async () => {
     await display.getByText('Scan to play').waitFor();
   } finally { await browser.close(); }
 });
+
+test('drop feedback is immediate while state and sound requests are delayed', async () => {
+  const {browser,display,phone}=await setup(3401);
+  let releaseBackground, releaseAnswer;
+  const background=new Promise(resolve=>{releaseBackground=resolve;});
+  const answer=new Promise(resolve=>{releaseAnswer=resolve;});
+  try {
+    const policy=await phone.locator('.phone-policy span').innerText();
+    const label=bank.find(q=>q.policy===policy).options.find(option=>option.covered).label;
+    const card=phone.locator('.answer[data-id]').filter({hasText:label});
+    const shield=phone.locator('#drop .shield');
+    await shield.evaluate(el=>{el.dataset.testMounted='yes';});
+    await phone.route('**/api/game',async route=>{
+      const event=route.request().postDataJSON().event;
+      if(event==='state' || event==='cue')await background;
+      if(event==='choose')await answer;
+      await route.continue().catch(()=>{});
+    });
+    const waitingPoll=phone.waitForRequest(r=>r.url().endsWith('/api/game') && r.postDataJSON().event==='state');
+    await waitingPoll;
+    const submitted=phone.waitForRequest(r=>r.url().endsWith('/api/game') && r.postDataJSON().event==='choose',{timeout:2500});
+    await card.click();
+    await phone.locator('#drop').click();
+    await submitted;
+    assert.equal(await phone.locator('#drop').getAttribute('aria-busy'),'true');
+    assert.match(await card.getAttribute('class'),/\bpending\b/);
+    assert.equal(await shield.getAttribute('aria-label'),'0 of 3 covered');
+    releaseAnswer();
+    await phone.locator('.answer.used').filter({hasText:label}).waitFor();
+    assert.equal(await shield.getAttribute('data-test-mounted'),'yes');
+    assert.equal(await shield.getAttribute('aria-label'),'1 of 3 covered');
+    assert.equal(await phone.locator('#drop').getAttribute('aria-busy'),'false');
+    releaseBackground();
+    display.once('dialog',dialog=>dialog.accept());
+    await display.locator('#reset').click();
+    await display.getByText('Scan to play').waitFor();
+  } finally {
+    releaseBackground();
+    releaseAnswer();
+    await browser.close();
+  }
+});
