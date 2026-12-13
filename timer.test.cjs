@@ -109,3 +109,11 @@ test('the last 10-point result is shown before the automatic 100% hamper win',()
   assert.equal(next.g.score,0);
   assert.notEqual(next.g.token,g.token);
 });
+
+test('corrupted or incompatible stored state resets cleanly to welcome',()=>{
+  for(const bad of [{},{phase:'round',index:0,questions:[]},{phase:'round',index:9,questions:[{}]}]){
+    const res=action(bad,{event:'state'},5000);
+    assert.equal(res.g,null);
+    assert.equal(view(res.g,'').phase,'welcome');
+  }
+});

@@ -13,7 +13,7 @@ function redisCreds(){
 async function redis(command){
   const {url,token}=redisCreds();
   if(!url||!token) throw Object.assign(Error('Configure Redis REST credentials'),{code:'STORAGE_CONFIG_MISSING'});
-  const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command)});
+  const response=await fetch(url,{method:'POST',headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify(command),signal:AbortSignal.timeout?.(5000)});
   if(response.status===401 || response.status===403) throw Object.assign(Error('Redis rejected credentials'),{code:'STORAGE_AUTH'});
   if(!response.ok) throw Error('Redis HTTP '+response.status);
   const data=await response.json();
@@ -24,12 +24,15 @@ const swap="if (redis.call('GET',KEYS[1]) or 'null') ~= ARGV[1] then return 0 en
 module.exports=async (req,res)=>{
   res.setHeader('Cache-Control','private, no-store');
   if(req.method!=='POST')return res.status(405).end();
-  const cmd={...req.body,operator:!process.env.OPERATOR_PIN || req.body?.pin===process.env.OPERATOR_PIN};
+  const body=req.body && typeof req.body==='object' && !Array.isArray(req.body) ? req.body : {};
+  const cmd={...body,operator:!process.env.OPERATOR_PIN || body.pin===process.env.OPERATOR_PIN};
   const origin=process.env.PUBLIC_URL || (process.env.VERCEL?'https://'+req.headers.host:req.app.locals.origin);
   try {
     for(let attempt=0;attempt<8;attempt++){
       const old=process.env.VERCEL?(await redis(['GET',key])||'null'):JSON.stringify(memory);
-      const {g,reply}=action(JSON.parse(old),cmd,Date.now());
+      let prev=null;
+      try { prev=JSON.parse(old); } catch { prev=null; }
+      const {g,reply}=action(prev,cmd,Date.now());
       const updated=JSON.stringify(g);
       if(process.env.VERCEL && updated!==old && !await redis(['EVAL',swap,1,key,old,updated]))continue;
       if(!process.env.VERCEL)memory=g;

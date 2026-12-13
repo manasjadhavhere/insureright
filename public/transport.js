@@ -39,6 +39,7 @@ function io(){
     if(signal?.aborted)return;
     // An in-flight reply from the previous game must not reopen the result.
     if(expiredDeadline && data.state.deadline===expiredDeadline)return;
+    expiredDeadline=null;
     window.gameClockOffset=data.now-Date.now();
     window.gameNeedsPin=data.pinRequired;
     if(!connected){connected=true;fire('connect');}
@@ -105,7 +106,7 @@ function io(){
       post(cmd, AbortSignal.timeout?.(4000)).then(r=>r.body?.cancel()).catch(()=>{});
       return;
     }
-    send(cmd);
+    return send(cmd);
   }};
 }
 // Keep beat position across board renders. Network clock corrections must never replay a tick.

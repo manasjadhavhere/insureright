@@ -92,6 +92,10 @@ function updatePlayerBoard(){
     if(!played && card.classList.contains('played')){
       for(const a of card.getAnimations())if(a.id==='absorb')a.cancel();
     }
+    if(finished && card.classList.contains('dragging')){
+      card.style.transform='';
+      card.classList.remove('dragging');
+    }
     card.classList.toggle('played',played);
     card.classList.toggle('selected',selected===id);
     card.disabled=locked || played;
@@ -111,7 +115,10 @@ function updatePlayerBoard(){
     next.className='primary next';
     next.id='next';
     next.textContent=state.round===state.total?'See results →':'Next question →';
-    next.addEventListener('click',()=>socket.emit('next',token));
+    next.addEventListener('click',()=>{
+      next.disabled=true;
+      Promise.resolve(socket.emit('next',token)).finally(()=>{if(next.isConnected)next.disabled=false;});
+    });
     board.append(next);
   }
   updateClock();
@@ -125,8 +132,17 @@ else if(state.phase==='prize') inner=`<div class="phone-intro prize-phone winner
 else inner=`<div class="phone-intro"><div class="eyebrow">GAME COMPLETE</div><h1>Well played, <em>${esc(state.name)}.</em></h1><p>You scored ${state.scorePercent}%. Thanks for playing!</p>${homeCountdown}</div>`;
 return `<div class="phone-header">${eventLogo}${state.phase==='welcome'?'':gameLogo('dark')}${gameSound.button}</div>${inner}`}
 function render(){document.body.className=isPlay?"controller":"venue"; if(!state.phase){app.textContent="Connecting…";return} app.innerHTML=isPlay?phone():display();gameSound.refresh();updateClock();if(!isPlay){document.querySelector('#fullscreen')?.addEventListener('click',()=>document.documentElement.requestFullscreen?.().catch(()=>alert('Use F11 for full screen.')));document.querySelector('#reset')?.addEventListener('click',()=>{if(confirm('Reset the current game and return to welcome?'))socket.emit('reset')});return}
-document.querySelector('#join')?.addEventListener('click',()=>socket.emit('join',{name:document.querySelector('#name').value,token}));document.querySelector('#name')?.addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#join').click()});
-document.querySelector('#start')?.addEventListener('click',()=>socket.emit('start',token));
+const joinBtn=document.querySelector('#join');
+joinBtn?.addEventListener('click',()=>{
+  joinBtn.disabled=true;
+  Promise.resolve(socket.emit('join',{name:document.querySelector('#name').value,token})).finally(()=>{if(joinBtn.isConnected)joinBtn.disabled=false;});
+});
+document.querySelector('#name')?.addEventListener('keydown',e=>{if(e.key==='Enter')joinBtn?.click()});
+const startBtn=document.querySelector('#start');
+startBtn?.addEventListener('click',()=>{
+  startBtn.disabled=true;
+  Promise.resolve(socket.emit('start',token)).finally(()=>{if(startBtn.isConnected)startBtn.disabled=false;});
+});
 const drop=app.querySelector('#drop');
   if(!drop)return;
   updatePlayerBoard();
