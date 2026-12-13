@@ -83,9 +83,14 @@
 .answer.selected { outline:3px solid var(--blue);outline-offset:2px; }
 .answer.used { opacity:.77; background:#e2f3d7;border-color:#136644; }
 .answer.used:after { color:#fff;background:#14694e; }
-.answer.pending { opacity:.48; }
+.answer.rejected { background:#ffdfcf; border-color:#b51c37; }
+.answer.rejected:after {
+  content:'×'; position:absolute; top:5px; right:5px; border-radius:50%;
+  background:#ad1231; color:white; font:bold 20px/22px sans-serif; width:22px;
+}
 .answer.dragging { z-index:10;box-shadow:4px 16px 16px #58351360; }
 .drop {
+  touch-action:manipulation;
   width:min(37cqw,61cqh,470px);
   color:#fff;
   filter:drop-shadow(0 5px 3px #65451d32);
@@ -104,15 +109,16 @@
     12.4% 24%, 23% 21.5%, 36% 17%);
 }
 .crest-fill {
-  --surface:calc(100% - var(--charge) * .9);
+  --surface:calc(94% - var(--charge) * .83);
   position:absolute;
   inset:0;
-  transform:translateY(var(--surface));
-  transition:transform 280ms cubic-bezier(.2,.76,.28,1);
+  transform:translate3d(0,var(--surface),0);
+  transition:transform 185ms cubic-bezier(.12,.78,.25,1);
   background:
-    radial-gradient(ellipse 52% 22% at 35% 0%, #b7ffe074, transparent 95%),
-    linear-gradient(114deg,#14b18338,#32efa991 34%,#1681605c 71%,#7efbc882);
+    radial-gradient(ellipse 52% 17% at 38% 0%, #b7ffe09c, transparent 95%),
+    linear-gradient(114deg,#009563b8,#19efa7c2 34%,#00ac68a8 71%,#66ffb5da);
 }
+.phone-game .crest-fill {will-change:transform;}
 .crest-fill::before {
   content:'';
   position:absolute;
@@ -126,7 +132,7 @@
 .drop>span {display:inline-block;padding:3px 12px;color:#ffe5a4;background:#103152;border:1px solid #d0a664;border-radius:20px;font-size:clamp(13px,1.4vw,22px);letter-spacing:.06em;}
 .harbour-shield.charging {animation:shieldBounce .67s cubic-bezier(.22,.74,.36,1);}
 .harbour-shield.charging .crest-fill {animation:chargeUp 280ms cubic-bezier(.2,.76,.28,1);}
-.phone-feedback {align-self:center;justify-self:center;border-radius:8px;background:#fff6deed;padding:4px 12px;font-size:clamp(13px,1.1vw,19px);}
+.phone-feedback {align-self:center;justify-self:center;border-radius:8px;background:#fff6deed;padding:4px 12px;font-size:clamp(13px,1.1vw,19px);min-height:calc(2.4em + 8px);display:grid;align-items:center;}
 .phone-feedback.good{background:#dcf4d3;color:#195636;}
 .phone-feedback.bad{background:#783719;color:white;}
 .phone-game .next {width:min(100%,460px);justify-self:center;}
@@ -151,9 +157,24 @@
   .floating-crest,.harbour-shield.charging,.harbour-shield.charging .crest-fill {animation:none;}
   .crest-fill {transition:none;}
 }
-.harbour-shield.deflect {animation:deflect .4s ease-out;}
+.charged .crest-count {background:#004d39f2;border-color:#acffdb;}
+.harbour-shield.deflect {animation:deflect .32s ease-out;}
+.deflect .crest-glass {
+  background:radial-gradient(ellipse at 42% 20%,#ff7756ad,#e8123ebd 46%,#710628c9 82%);
+  animation:impactFlash .36s ease-out;
+}
+.deflect .crest-fill {
+  background:linear-gradient(#ffb29a,#ec3049 14%,#91092cba 60%);
+  transition:transform 340ms cubic-bezier(.25,.55,.38,1);
+}
+.deflect .crest-fill::before {background:#ffe6bca8;}
+.deflect .crest-count,.drop .deflect+span {background:#8f0927;border-color:#ffc29c;}
+.deflect .crest-count small {color:#ffe2df;}
+.venue .deflect .crest-fill {animation:drain 340ms ease-out;}
+@keyframes drain {from{transform:translateY(calc(94% - var(--prior-level) * 27.667%));}}
+@keyframes impactFlash {from{opacity:1;background-color:#ff5e38;}to{background-color:transparent;}}
 @keyframes deflect {20%{transform:rotate(-7deg) scale(.95)}52%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}}
-@media(prefers-reduced-motion:reduce){.harbour-shield.deflect{animation:none;}}
+@media(prefers-reduced-motion:reduce){.harbour-shield.deflect,.deflect .crest-glass,.venue .deflect .crest-fill{animation:none;}}
 [data-clock]{font:700 1em var(--display);color:inherit;font-variant-numeric:tabular-nums}.hud [data-clock]{display:block;color:#fff}.urgent{color:#ffb365}
 #connection-error{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#592f15;color:white;z-index:999}
 .venue #app {

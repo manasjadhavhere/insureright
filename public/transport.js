@@ -2,7 +2,7 @@ function io(){
   const handlers=new Map();
   let queue=Promise.resolve(), last='', connected=false, delay=320, cueSequence=0;
   let pendingCommands = 0;
-  let pollController;
+  let pollController,dropController;
   const fire=(event,value)=>handlers.get(event)?.(value);
   function post(cmd, signal){
     return fetch('/api/game',{
@@ -43,17 +43,31 @@ function io(){
     notice.textContent=error.notice || 'Reconnecting to the game…';
     if(!notice.isConnected)document.body.append(notice);
   }
+  async function sendDrops(cmd){
+    // Each new batch includes every outstanding card. Ignore any older response.
+    dropController?.abort();
+    const controller=dropController=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(new Error('Drop request timed out')),8000);
+    try{await request(cmd,controller.signal);}
+    catch(error){if(controller===dropController)showConnectionError(error);}
+    finally{
+      clearTimeout(timeout);
+      pendingCommands--;
+      if(controller===dropController){
+        dropController=undefined;
+        fire('chooseSettled',cmd);
+      }
+    }
+  }
   function send(cmd){
     // Stop stale reads and send gameplay commands independently of sound cues.
     pendingCommands++;
     pollController?.abort();
+    if(cmd.event==='choose')return sendDrops(cmd);
     queue=queue
       .then(()=>request(cmd, AbortSignal.timeout?.(8000)))
       .catch(showConnectionError)
-      .finally(()=>{
-        pendingCommands--;
-        if(cmd.event==='choose')fire('chooseSettled');
-      });
+      .finally(()=>{pendingCommands--;});
     return queue;
   }
   async function poll(){
@@ -61,7 +75,7 @@ function io(){
       const controller=new AbortController();
       pollController=controller;
       const timeout=setTimeout(()=>controller.abort(new Error('Game request timed out')),8000);
-      try{await request({event:'state'}, controller.signal);}
+      try{await request({event:'state',token:isPlay ? token : undefined}, controller.signal);}
       catch(error){if(!controller.signal.aborted || controller.signal.reason?.name!=='AbortError')showConnectionError(error);}
       finally{clearTimeout(timeout);pollController=undefined;}
     }

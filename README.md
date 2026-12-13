@@ -63,6 +63,8 @@ For question seven, save `assets/questions/question-seven.svg`, copy the new obj
 
 ## Test
 
+The active phone receives the current round’s excluded card ID so it can show green or red on release. A player with browser developer tools could inspect that ID. The server checks every drop against its own question bank and deadline. Three distinct covered cards earn 20 points. An excluded card empties the shield and ends that round with zero points. Earlier rounds keep their points.
+
 Run `npm test` for the automated two-browser game checks. The tests use installed Chrome, start temporary local servers, and create and remove a temporary seven-question bank. Check the QR, touch interactions, screen readability, Wi-Fi, firewall and projector with the actual phone and venue hardware before the event.
 
 ## Full-screen event setup

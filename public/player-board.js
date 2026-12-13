@@ -99,14 +99,15 @@ function playShieldImpact(shield) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   shield.animate([
     {transform:'scale(1)'},
-    {transform:'scale(1.045,.97)',filter:'drop-shadow(0 0 10px #aeeaffb3)',offset:.36},
+    {transform:'scale(1.045,.97)',offset:.32},
     {transform:'scale(1)'}
-  ],{duration:240,easing:'ease-out'});
+  ],{duration:190,easing:'ease-out'});
 }
 function animateCardToShield(card, target) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const from = card.getBoundingClientRect();
   const to = target.getBoundingClientRect();
+  const dragged = card.classList.contains('dragging');
   const copy = card.cloneNode(true);
   copy.removeAttribute('data-id');
   copy.setAttribute('aria-hidden', 'true');
@@ -121,9 +122,9 @@ function animateCardToShield(card, target) {
   const dx = to.left + to.width/2 - from.left - from.width/2;
   const dy = to.top + to.height/2 - from.top - from.height/2;
   const flight = copy.animate([
-    {transform:'scale(1)',opacity:1},
+    {transform:dragged?'scale(.66)':'scale(1)',opacity:dragged ? .5 : 1},
     {transform:`translate(${dx}px,${dy}px) rotate(9deg) scale(.12)`,opacity:0}
-  ],{duration:145,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
+  ],{duration:dragged?90:145,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
   flight.finished.then(()=>copy.remove(),()=>copy.remove());
 }
 

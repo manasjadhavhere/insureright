@@ -1,5 +1,37 @@
 const test=require('node:test'),assert=require('node:assert/strict');
-const {action}=require('./lib/game');
+const {action,view}=require('./lib/game');
+test('only the active phone gets a round check and only three distinct covered cards score',()=>{
+  const {g}=action(null,{event:'join',name:'Player'},1000);
+  const token=g.token;
+  const play=(event,id)=>action(g,{event,token,round:g.index+1,id},2000);
+  play('start');
+  const excluded=view(g,'',token).excludedId;
+  assert.equal(g.questions[0].options[excluded].covered,false);
+  assert.equal(view(g,'').excludedId,undefined);
+  assert.equal(view(g,'','other').excludedId,undefined);
+  const correct=[0,1,2,3].filter(id=>id!==excluded);
+  play('choose',correct[0]);
+  play('choose',correct[0]);
+  play('choose',correct[1]);
+  assert.equal(g.score,0);
+  action(g,{event:'choose',ids:correct,round:1,token},2000);
+  action(g,{event:'choose',ids:correct,round:1,token},2000);
+  assert.equal(g.score,20);
+  assert.equal(view(g,'',token).excludedId,undefined);
+  play('next');
+  const wrong=g.questions[1].options.findIndex(o=>!o.covered);
+  const [a,b,c]=[0,1,2,3].filter(id=>id!==wrong);
+  play('choose',a);
+  play('choose',b);
+  action(g,{event:'choose',ids:[b,wrong,c],round:2,token},2000);
+  play('choose',c);
+  assert.deepEqual(g.accepted,[]);
+  assert.equal(g.missId,wrong);
+  assert.equal(g.phase,'result');
+  assert.equal(g.score,20);
+  play('next');
+  assert.equal(g.missId,null);
+});
 test('deadline rejects late drops and advances every expired round',()=>{
   let {g}=action(null,{event:'join',name:'Timer'},1000);
   const token=g.token;

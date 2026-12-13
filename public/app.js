@@ -1,8 +1,9 @@
 const socket=io(), app=document.querySelector('#app'), isPlay=location.pathname==='/play';
 let state={}, token=localStorage.getItem('ir-token'), owned=false, selected=null, error='';
-let pendingCard = null;
+// Keep unconfirmed drops visible across earlier replies, including during fast multi-card play.
+const pendingCards = new Set();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-socket.on('connect',()=>{if(token)socket.emit('resume',token)});
+socket.on('connect',()=>{if(isPlay && token)socket.emit('resume',token)});
 socket.on('joined',d=>{
   const alreadyOwned = owned && token===d.token;
   token=d.token;owned=true;localStorage.setItem('ir-token',token);error='';
@@ -15,22 +16,34 @@ socket.on('state',s=>{
   const sameQuestion=s.round===previous.round && s.question?.id===previous.question?.id;
   const deal=s.phase==='round' && (!sameQuestion || previous.phase!=='round');
   const charge=sameQuestion && s.accepted?.length>previous.accepted?.length;
-  if(s.phase==='welcome' && previous.phase && previous.phase!=='welcome'){
+  if(isPlay && s.phase==='welcome' && previous.phase && previous.phase!=='welcome'){
     owned=false;
     token=null;
     localStorage.removeItem('ir-token');
   }
   if(!sameQuestion || s.phase!==previous.phase)selected=null;
-  if(!sameQuestion || s.phase!=='round' || s.accepted.includes(pendingCard))pendingCard=null;
-  gameSound.transition(previous,s);
+  const confirmed=sameQuestion && pendingCards.has(s.selected) &&
+    (s.missId===s.selected || s.accepted.includes(s.selected));
+  if(!sameQuestion || s.phase!=='round')pendingCards.clear();
+  else for(const id of s.accepted)pendingCards.delete(id);
+  if(!confirmed || s.phase==='prize')gameSound.transition(previous,s);
   state=s;
 
+  // A local server can confirm the score before the last rise has finished.
+  // Reduced motion and slower responses have no outstanding transition to wait for.
+  if(confirmed && s.accepted.length===3){
+    const fill=app.querySelector('#drop .crest-fill');
+    const animations=fill?.getAnimations?.() || [];
+    Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
+      if(state!==s)return;
+      if(s.phase==='prize')render();
+      else updatePlayerBoard();
+    });
+    return;
+  }
   // Keep the shield and cards mounted so a confirmation continues the current animation.
   if(isPlay && sameQuestion && ['round','result'].includes(s.phase) && app.querySelector('.phone-game')){
     updatePlayerBoard();
-    if(previous.phase==='round' && s.phase==='result' && s.accepted.length<3 && !s.message.startsWith('Time’s up')){
-      app.querySelector('.harbour-shield').classList.add('deflect');
-    }
     return;
   }
   render();
@@ -39,39 +52,50 @@ socket.on('state',s=>{
     app.querySelector('.board, .arena')?.classList.add('dealing');
   }
   if(!isPlay && charge)app.querySelector('.shield')?.classList.add('charging');
+  if(!isPlay && s.phase==='result' && s.missId!=null){
+    const shield=app.querySelector('.cover .shield');
+    shield.style.setProperty('--prior-level',sameQuestion ? previous.accepted.length : 0);
+    shield.classList.add('deflect');
+  }
 });
-socket.on('chooseSettled',()=>{
-  if(pendingCard===null)return;
-  pendingCard=null;
+socket.on('chooseSettled',cmd=>{
+  // An unacknowledged card (failed request or rejected move) becomes playable again.
+  if(cmd.round!==state.round || cmd.token!==token || !pendingCards.size)return;
+  pendingCards.clear();
   updatePlayerBoard();
 });
 
 function updatePlayerBoard(){
   const board=app.querySelector('.phone-game');
   if(!board)return;
-  const count=state.accepted.length;
+  const missId=pendingCards.has(state.excludedId) ? state.excludedId : state.missId;
+  const missed=missId!=null;
+  const count=missed ? 0 : state.accepted.length+pendingCards.size;
   const finished=state.phase==='result';
+  const locked=finished || missed || count===3 || !Number.isInteger(state.excludedId);
   const drop=board.querySelector('#drop');
   const shield=drop.querySelector('.shield');
+  shield.classList.toggle('deflect',missed);
+  shield.classList.toggle('charged',count>0);
   shield.setAttribute('aria-label',`${count} of 3 covered`);
   shield.querySelector('.crest-count b').textContent=count;
   shield.querySelector('.crest-glass').style.setProperty('--charge',`${count/3*100}%`);
   for(const card of board.querySelectorAll('[data-id]')){
     const id=Number(card.dataset.id);
-    const used=state.accepted.includes(id);
+    const used=!missed && (state.accepted.includes(id) || pendingCards.has(id));
     card.classList.toggle('used',used);
     card.classList.toggle('selected',selected===id);
-    card.classList.toggle('pending',pendingCard===id);
-    card.disabled=finished || used;
+    card.classList.toggle('rejected',missId===id);
+    card.disabled=locked || used;
   }
-  drop.disabled=finished;
-  drop.setAttribute('aria-busy',String(pendingCard!==null));
-  drop.lastElementChild.textContent=finished?'ROUND COMPLETE':pendingCard!==null?'CHECKING…':selected!==null?'TAP TO ADD':'DROP HERE';
+  drop.disabled=locked;
+  drop.lastElementChild.textContent=missed?'NOT COVERED':count===3?'SHIELD FULL':finished?'ROUND COMPLETE':selected!==null?'TAP TO ADD':'DROP HERE';
   board.querySelector('.phone-meta b').textContent=`${state.score} / 100 POINTS`;
   const feedback=board.querySelector('.phone-feedback');
-  feedback.textContent=state.message || 'Drag a card to the shield, or tap a card then the shield.';
-  feedback.classList.toggle('good',finished && count===3);
-  feedback.classList.toggle('bad',finished && count<3);
+  feedback.textContent=finished ? state.message : missed ? 'Outside the policy! Shield emptied.' :
+    count ? count+' of 3 covered' : 'Drag a card to the shield, or tap a card then the shield.';
+  feedback.classList.toggle('good',count===3);
+  feedback.classList.toggle('bad',missed || (finished && count<3));
   if(finished && !board.querySelector('#next')){
     const next=document.createElement('button');
     next.className='primary next';
@@ -99,16 +123,19 @@ const drop=app.querySelector('#drop');
   updatePlayerBoard();
 
   function choose(id){
-    if(state.phase!=='round' || pendingCard!==null || state.accepted.includes(id))return;
+    if(state.phase!=='round' || drop.disabled || Date.now()+(window.gameClockOffset||0)>=state.deadline)return;
     const card=app.querySelector('[data-id="'+id+'"]');
-    if(!card)return;
+    if(!card || card.disabled)return;
+    const missed=id===state.excludedId;
+    pendingCards.add(id);
+    const full=!missed && state.accepted.length+pendingCards.size===3;
     animateCardToShield(card,drop);
-    playShieldImpact(drop.querySelector('.shield'));
-    pendingCard=id;
     selected=null;
     updatePlayerBoard();
+    if(!missed)playShieldImpact(drop.querySelector('.shield'));
     gameSound.play('drop');
-    socket.emit('choose',{token,id});
+    gameSound.play(missed?'wrong':full?'full':'correct');
+    socket.emit('choose',{token,ids:[...pendingCards]});
   }
 
   drop.addEventListener('click',()=>{if(selected!==null)choose(selected);});
@@ -130,12 +157,12 @@ const drop=app.querySelector('#drop');
       card.classList.remove('dragging');
     }
     card.addEventListener('click',event=>{
-      if(event.detail!==0 || pendingCard!==null)return;
+      if(event.detail!==0 || card.disabled)return;
       pick();
       select();
     });
     card.addEventListener('pointerdown',event=>{
-      if(event.button!==0 || pendingCard!==null || card.disabled)return;
+      if(event.button!==0 || !event.isPrimary || card.disabled)return;
       pick();
       origin={x:event.clientX,y:event.clientY};
       moved=false;

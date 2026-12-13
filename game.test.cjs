@@ -42,16 +42,22 @@ test('wide controller art, legacy card data, and audio controls', async () => {
   } finally { await browser.close(); }
 });
 
-test('drop feedback is immediate while state and sound requests are delayed', async () => {
+test('rapid drops fill or drain the shield before any response, with server-only points', async () => {
   const {browser,display,phone}=await setup(3401);
   let releaseBackground, releaseAnswer;
   const background=new Promise(resolve=>{releaseBackground=resolve;});
   const answer=new Promise(resolve=>{releaseAnswer=resolve;});
   try {
     const policy=await phone.locator('.phone-policy span').innerText();
-    const label=bank.find(q=>q.policy===policy).options.find(option=>option.covered).label;
-    const card=phone.locator('.answer[data-id]').filter({hasText:label});
+    const options=bank.find(q=>q.policy===policy).options;
+    const [first,second]=options.filter(o=>o.covered);
+    const wrong=options.find(o=>!o.covered);
+    const card=phone.locator('.answer[data-id]').filter({hasText:first.label});
     const shield=phone.locator('#drop .shield');
+    const tap=async option=>{
+      await phone.locator('.answer[data-id]').filter({hasText:option.label}).tap();
+      await phone.locator('#drop').tap();
+    };
     await shield.evaluate(el=>{el.dataset.testMounted='yes';});
     await phone.route('**/api/game',async route=>{
       const event=route.request().postDataJSON().event;
@@ -62,18 +68,64 @@ test('drop feedback is immediate while state and sound requests are delayed', as
     const waitingPoll=phone.waitForRequest(r=>r.url().endsWith('/api/game') && r.postDataJSON().event==='state');
     await waitingPoll;
     const submitted=phone.waitForRequest(r=>r.url().endsWith('/api/game') && r.postDataJSON().event==='choose',{timeout:2500});
-    await card.click();
-    await phone.locator('#drop').click();
+    await phone.evaluate(()=>{
+      document.addEventListener('pointerup',()=>{
+        window.countOnRelease=document.querySelector('.crest-count b').textContent;
+      },{once:true});
+    });
+    await card.dragTo(shield);
     await submitted;
-    assert.equal(await phone.locator('#drop').getAttribute('aria-busy'),'true');
-    assert.match(await card.getAttribute('class'),/\bpending\b/);
-    assert.equal(await shield.getAttribute('aria-label'),'0 of 3 covered');
-    releaseAnswer();
-    await phone.locator('.answer.used').filter({hasText:label}).waitFor();
-    assert.equal(await shield.getAttribute('data-test-mounted'),'yes');
+    assert.equal(await phone.evaluate(()=>window.countOnRelease),'1');
     assert.equal(await shield.getAttribute('aria-label'),'1 of 3 covered');
-    assert.equal(await phone.locator('#drop').getAttribute('aria-busy'),'false');
+    assert.equal(await card.isDisabled(),true);
+    await tap(second);
+    assert.equal(await shield.getAttribute('aria-label'),'2 of 3 covered');
+    assert.equal(await phone.locator('.answer.used').count(),2);
+    await tap(wrong);
+    assert.match(await shield.getAttribute('class'),/\bdeflect\b/);
+    assert.equal(await shield.getAttribute('aria-label'),'0 of 3 covered');
+    assert.equal(await shield.locator('.crest-glass').evaluate(el=>el.style.getPropertyValue('--charge')),'0%');
+    assert.equal(await phone.locator('.answer.rejected').innerText(),wrong.label);
+    assert.equal(await phone.evaluate(()=>state.accepted.length),0);
+    assert.equal(await phone.locator('.phone-meta b').innerText(),'0 / 100 POINTS');
+    releaseAnswer();
+    await phone.locator('#next').waitFor();
+    assert.equal(await shield.getAttribute('data-test-mounted'),'yes');
+    assert.equal(await shield.getAttribute('aria-label'),'0 of 3 covered');
+    await display.locator('.cover .deflect').waitFor();
+    assert.equal(await display.locator('.cover .crest-count b').innerText(),'0');
     releaseBackground();
+    await phone.locator('#next').click();
+    await phone.getByText('ROUND 2/5').waitFor();
+    const nextPolicy=await phone.locator('.phone-policy span').innerText();
+    const covered=bank.find(q=>q.policy===nextPolicy).options.filter(o=>o.covered);
+    let confirm,releaseEarlier,receiveBatch;
+    const frozen=new Promise(resolve=>{confirm=resolve;});
+    const earlier=new Promise(resolve=>{releaseEarlier=resolve;});
+    const sent=new Promise(resolve=>{receiveBatch=resolve;});
+    const batches=[];
+    await phone.route('**/api/game',async route=>{
+      const cmd=route.request().postDataJSON();
+      if(cmd.event==='choose'){
+        batches.push(cmd.ids);
+        if(batches.length===3)receiveBatch();
+        await (cmd.ids.length===3 ? frozen : earlier);
+      }
+      await route.continue().catch(()=>{});
+    });
+    try{
+      for(const option of covered)await tap(option);
+      await Promise.race([sent,phone.waitForTimeout(1000)]);
+      assert.deepEqual(batches.map(ids=>ids.length),[1,2,3]);
+      assert.equal(await shield.getAttribute('aria-label'),'3 of 3 covered');
+      assert.equal(await shield.locator('.crest-glass').evaluate(el=>el.style.getPropertyValue('--charge')),'100%');
+      assert.equal(await phone.locator('.phone-meta b').innerText(),'0 / 100 POINTS');
+      assert.equal(await phone.locator('.answer:enabled').count(),0);
+      confirm();
+      await phone.getByText('Fully covered! +20').waitFor();
+    }finally{confirm();releaseEarlier();}
+    assert.equal(await phone.locator('.phone-meta b').innerText(),'20 / 100 POINTS');
+    assert.equal(await shield.getAttribute('aria-label'),'3 of 3 covered');
     display.once('dialog',dialog=>dialog.accept());
     await display.locator('#reset').click();
     await display.getByText('Scan to play').waitFor();
