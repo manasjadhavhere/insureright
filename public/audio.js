@@ -3,29 +3,42 @@ const gameSound = (() => {
   const player = location.pathname === '/play';
   const key = 'insure-right-audio-' + (player ? 'player' : 'venue');
   let enabled = localStorage.getItem(key) !== 'off';
-  let context, master, music, synthBus, musicFilter, drums, fanfare, timer, nextBeat, beat = 0;
-  const eighth = 60 / 116 / 2;
-  // 8-phrase (16-bar) D-major progression: A section (I-vi-IV-V) -> B section (ii9-iii7-IVmaj7-V).
+  let context, master, music, synthBus, bassBus, musicFilter, drums, fanfare, timer, nextBeat, beat = 0;
+  // 124 BPM upbeat quiz-show groove: 1 bar = 8 eighth-note steps (~1.94s per chord).
+  const eighth = 60 / 124 / 2;
+  // 16-bar D-major progression (Section A: I-vi-IV-V x2, Section B: ii9-iii7-IVmaj7-V x2).
   const chords = [
     [50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,62],[45,52,57,61,64],
+    [50,57,62,66,69],[47,54,59,62,66],[43,50,55,59,66],[45,52,57,61,64],
+    [52,55,59,62,66],[54,57,61,64,69],[43,50,55,59,66],[45,52,57,61,64],
     [52,55,59,62,66],[54,57,61,64,69],[43,50,55,59,66],[45,52,57,61,64]
   ];
+  // 8-step eighth-note melody hooks (chord tone index 1..4, or null for rest) + optional 16th pickup.
   const phrases = [
-    [2,null,4,3,null,2,1,null,3,null,2,null,4,3,null,1],
-    [2,null,4,3,null,2,1,null,1,2,null,3,4,null,3,null],
-    [4,null,3,null,2,1,null,2,3,null,4,null,null,3,2,null],
-    [2,null,3,4,null,3,null,2,1,null,2,null,3,4,3,null],
-    [3,null,4,null,2,3,null,4,2,null,3,null,4,3,2,null],
-    [4,null,3,2,null,1,2,null,3,null,4,null,3,null,2,null],
-    [2,null,4,null,3,2,null,1,2,3,null,4,null,3,2,1],
-    [4,null,3,null,4,null,2,null,3,4,null,3,2,null,1,null]
+    [2,4,3,null,2,1,2,3],
+    [4,null,3,2,1,2,3,null],
+    [2,3,4,null,3,2,1,2],
+    [3,null,4,3,2,3,4,null],
+    [4,3,2,null,3,4,2,3],
+    [4,null,3,2,3,4,3,2],
+    [1,2,3,4,null,3,2,4],
+    [3,4,3,2,1,2,3,null],
+    [3,null,4,3,2,3,4,null],
+    [4,3,4,null,2,3,2,1],
+    [2,3,4,3,2,1,2,4],
+    [4,null,3,4,3,2,1,null],
+    [3,4,2,3,null,4,3,2],
+    [4,null,3,2,1,2,4,3],
+    [2,4,3,4,3,2,1,2],
+    [4,3,2,3,4,null,3,null]
   ];
-  const arpSteps = [1,2,3,4,3,2,1,3,2,4,3,1,4,3,2,4];
-  function note(midi, when, duration, level, wave='sine', attack=.012, output=master) {
+  const arpPattern = [1,2,3,4,2,3,4,3];
+  function note(midi, when, duration, level, wave='sine', attack=.01, output=master, detune=0) {
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
     oscillator.type = wave;
     oscillator.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+    if (detune) oscillator.detune.value = detune;
     envelope.gain.setValueAtTime(.0001, when);
     envelope.gain.exponentialRampToValueAtTime(level, when + attack);
     envelope.gain.exponentialRampToValueAtTime(.0001, when + duration);
@@ -50,10 +63,12 @@ const gameSound = (() => {
       return high*.5;
     };
     return {
-      kick:sample(.32,t=>Math.sin(2*Math.PI*(52*t+2.7*(1-Math.exp(-52*t))))*Math.exp(-16*t)),
-      rim:sample(.15,t=>(.55*Math.sin(2*Math.PI*385*t)+.45*noise())*Math.exp(-38*t)),
-      snare:sample(.19,t=>(.38*Math.sin(2*Math.PI*(185*t+1.2*(1-Math.exp(-40*t))))+.65*noise())*Math.exp(-26*t)),
-      hat:sample(.085,t=>noise()*Math.exp(-61*t))
+      kick:sample(.28,t=>(Math.sin(2*Math.PI*(54*t+3.1*(1-Math.exp(-62*t))))+.18*Math.exp(-90*t))*Math.exp(-15*t)),
+      rim:sample(.13,t=>(.58*Math.sin(2*Math.PI*420*t)+.42*noise())*Math.exp(-42*t)),
+      snare:sample(.19,t=>(.36*Math.sin(2*Math.PI*(195*t+1.3*(1-Math.exp(-45*t))))+.72*noise())*Math.exp(-24*t)),
+      hat:sample(.065,t=>noise()*Math.exp(-68*t)),
+      openHat:sample(.22,t=>noise()*Math.exp(-14*t)),
+      shaker:sample(.05,t=>noise()*Math.sin(Math.PI*Math.min(1,t/.05))*Math.exp(-32*t))
     };
   }
   function hit(sample,when,level){
@@ -68,93 +83,109 @@ const gameSound = (() => {
     if (!enabled || document.hidden || context.state !== 'running') return;
     if (nextBeat < context.currentTime) nextBeat = context.currentTime + .03;
     while (nextBeat < context.currentTime + .16) {
-      const phrase=Math.floor(beat/16);
-      const chord=chords[phrase%chords.length];
-      const step = beat % 16;
+      const bar=Math.floor(beat/8);
+      const chord=chords[bar%chords.length];
+      const step = beat % 8;
       const clock=document.querySelector('[data-clock]');
       const stage=clock?.dataset.stage;
       const playing=Boolean(clock && stage!=='next');
       const warning=playing && stage==='warning';
       const urgent=playing && stage==='urgent';
       const phase=typeof state!=='undefined' ? state?.phase : '';
-      const activeLobby=phase==='tutorial' || phase==='prize';
+      const activeLobby=phase==='welcome' || phase==='tutorial' || phase==='prize';
       const when=nextBeat;
       const offbeat=step%2===1;
-      const tone=(pitch,at,length,level,wave='triangle')=>note(pitch,at,length,level,wave,.009,synthBus);
+      const tone=(pitch,at,length,level,wave='triangle',detune=0)=>
+        note(pitch,at,length,level,wave,.007,synthBus,detune);
+      const bass=(pitch,at,length,level)=>
+        note(pitch,at,length,level,'sawtooth',.006,bassBus);
 
-      // Shape brightness smoothly by game tension so the countdown stays distinct.
-      const cutoff=urgent?6200:warning?5200:playing?3800:activeLobby?3000:1900;
-      musicFilter.frequency.setTargetAtTime(cutoff,when,.12);
+      // Keep the soundtrack bright and energetic across welcome, rounds, and finale.
+      const cutoff=urgent?7000:warning?6400:playing?5400:activeLobby?4300:3200;
+      musicFilter.frequency.setTargetAtTime(cutoff,when,.1);
 
-      // Warm sustained pad on bar starts, plus syncopated harmonic comping during rounds.
-      if (step===0 || (!playing && step===8)) {
-        for(const pitch of chord.slice(1,4))tone(pitch,when,playing?1.65:2.1,.028,'sine');
+      // Upbeat syncopated chord stabs + warm pad anchor.
+      if (step===0) {
+        for(const pitch of chord.slice(1,4))tone(pitch,when,.88,.024,'sine');
       }
-      if (playing) {
-        const comp=urgent||warning ? step%2===0 : [0,3,6,10,14].includes(step);
-        if (comp) {
-          const stabs=urgent?chord.slice(1,4):chord.slice(1,3);
-          for(const pitch of stabs)tone(pitch,when,urgent?.14:warning?.19:.24,urgent?.022:.026,'triangle');
+      const stabSteps=urgent||warning ? (step%2===0) : [0,3,5,6].includes(step);
+      if (stabSteps) {
+        const stabLen=urgent?.12:playing?.18:.21;
+        const stabLvl=playing?.027:.021;
+        for(const pitch of chord.slice(1,4)){
+          tone(pitch,when,stabLen,stabLvl,'triangle');
         }
+        if(playing && !urgent && step===3)tone(chord[4],when+eighth*.5,.14,.016,'triangle');
       }
 
-      // Driving bassline: steady anchor in lobby, bouncy groove in rounds, octaves in urgent.
+      // Funky octave-bounce bassline (even in welcome lobby, extra drive in rounds).
       if (urgent) {
-        if (step%2===0) {
-          const oct=step%4===2;
-          tone(chord[0]-(oct?0:12),when,.24,oct?.078:.125,oct?'triangle':'sine');
+        const oct=step%2===1;
+        bass(chord[0]-(oct?0:12),when,.17,oct?.065:.095);
+        note(chord[0]-12,when,.16,.07,'sine',.005,music);
+      } else {
+        const bassPattern=[
+          [0,-12,.1,.26],[0,0,.055,.15],null,[0,0,.072,.18],
+          [1,-12,.082,.22],[0,0,.058,.15],[0,-12,.085,.2],[bar%2?2:1,-12,.075,.18]
+        ];
+        const b=bassPattern[step];
+        if (b && (playing || step%2===0 || step===3)) {
+          const boost=playing?1.15:.85;
+          bass(chord[b[0]]+b[1],when,b[3],b[2]*boost);
+          if(step===0 || step===4)note(chord[b[0]]+b[1],when,b[3],.065*boost,'sine',.005,music);
         }
-      } else if (playing) {
-        const bassMap={
-          0:[0,-12,.13,.55], 3:[0,0,.072,.28], 4:[1,-12,.085,.34], 6:[0,-12,.095,.32],
-          8:[0,-12,.125,.55], 10:[1,-12,.082,.3], 11:[0,0,.075,.28],
-          14:[phrase%2?2:1,-12,.092,.36]
-        };
-        const b=bassMap[step];
-        if (b) {
-          tone(chord[b[0]]+b[1],when,b[3],b[2]);
-          if (step%8===0) tone(chord[0],when,.42,.042,'sine');
-        }
-      } else if (step%8===0) {
-        tone(chord[0]-12,when,1.12,.11);
-        tone(chord[0],when,.54,.042,'sine');
-      } else if (step===14) {
-        tone(chord[1]-12,when,.38,.062);
       }
 
-      // Delicate quiz-show arpeggio shimmer during active play, tutorial, and victory.
-      if (!urgent && (playing || activeLobby) && (playing ? offbeat : step%4===1)) {
-        const arpPitch=chord[arpSteps[step]]+12;
-        tone(arpPitch,when,.26,playing?.024:.018,'sine');
+      // Bright 16th/8th arpeggio shimmer weaving through the chord tones.
+      if (!urgent && (playing || activeLobby)) {
+        const arp1=chord[arpPattern[step]]+12;
+        const arp2=chord[arpPattern[(step+2)%8]]+12;
+        tone(arp1,when,.19,playing?.026:.021,'sine');
+        if (playing || step%2===1) {
+          tone(arp2,when+eighth*.5,.16,playing?.02:.015,'triangle');
+        }
       }
 
-      // Expressive 16-bar call-and-response melody.
-      const index=phrases[phrase%phrases.length][step];
+      // Catchy dual-oscillator synth lead (bright detuned triangle + soft saw shimmer).
+      const index=phrases[bar%phrases.length][step];
       if (index!==null && (!urgent || step%2===0)) {
         const pitch=chord[index]+12;
-        tone(pitch,when,urgent?.22:.46,urgent?.062:.056);
-        tone(pitch+12,when,.15,.015,'sine');
-        if (step%4===0 && !urgent) tone(pitch,when+eighth*1.5,.32,.016,'sine');
-      }
-
-      // Percussion groove with warning 4-on-the-floor lift and 4-bar turnaround fills.
-      const kickHit=warning||urgent ? step%2===0 :
-        playing ? (step%8===0 || step%8===4 || step===11 || (phrase%2===1 && step===14)) :
-        (step%8===0 || (activeLobby && step===10));
-      if (kickHit) hit(drums.kick,when,urgent?.22:playing?.19:.11);
-
-      if (step%4===2) {
-        hit(drums.rim,when,playing?.085:.045);
-        if (playing) hit(drums.snare,when,urgent?.062:warning?.085:.072);
-      }
-      if (playing && !urgent) {
-        if (offbeat) hit(drums.hat,when+.012,step%4===1?(warning?.078:.066):.048);
-        if (step===7 || step===15) hit(drums.hat,when+eighth/2,warning?.052:.038);
-        if (phrase%4===3 && step>=13) {
-          hit(drums.snare,when+eighth*.5,step===15?.078:.052);
+        const len=urgent?.18:offbeat?.26:.34;
+        const lvl=urgent?.052:.048;
+        tone(pitch,when,len,lvl,'triangle',-4);
+        tone(pitch,when,len*.85,lvl*.42,'sawtooth',4);
+        tone(pitch+12,when,len*.5,.014,'sine');
+        // Occasional playful 16th-note grace pickup into the next beat.
+        if (!urgent && step===6 && bar%2===0) {
+          const pickup=chord[Math.min(4,index+1)]+12;
+          tone(pickup,when+eighth*.5,.14,.034,'triangle');
         }
-      } else if (activeLobby && offbeat && step%4===3) {
-        hit(drums.hat,when+.01,.028);
+      }
+
+      // Upbeat 4-on-the-floor pop/game-show drums + 16th shakers + bar-4 turnaround fills.
+      const kickHit=step%2===0 || (playing && step===5 && bar%2===1);
+      if (kickHit) hit(drums.kick,when,urgent?.21:playing?.19:activeLobby?.14:.1);
+
+      if (step===2 || step===6) {
+        hit(drums.rim,when,playing?.085:.058);
+        if (playing || activeLobby) hit(drums.snare,when,urgent?.065:warning?.092:playing?.078:.042);
+      }
+      if (!urgent) {
+        if (offbeat) {
+          hit(step===7 && bar%2===1 && playing ? drums.openHat : drums.hat,when+.008,
+            playing?(warning?.078:.062):.042);
+        } else if (playing || activeLobby) {
+          hit(drums.hat,when,.024);
+        }
+        // 16th-note shaker keeps momentum bouncy without muddying the mix.
+        if (playing || activeLobby) {
+          hit(drums.shaker,when+eighth*.5,warning?.045:playing?.035:.022);
+        }
+        // Crisp 4-bar turnaround snare/rim fill leading back to bar 1.
+        if (bar%4===3 && step>=6 && (playing || activeLobby)) {
+          hit(drums.snare,when+eighth*.5,step===7?.082:.054);
+          if(step===7)hit(drums.rim,when+eighth*.75,.06);
+        }
       }
       nextBeat += eighth;
       beat++;
@@ -166,17 +197,24 @@ const gameSound = (() => {
       if (!context) {
         context = new (window.AudioContext || window.webkitAudioContext)();
         master = context.createGain();
-        master.gain.value = .45;
+        master.gain.value = .54;
         master.connect(context.destination);
         music=context.createGain();
         music.connect(master);
         musicFilter=context.createBiquadFilter();
         musicFilter.type='lowpass';
-        musicFilter.frequency.value=2400;
-        musicFilter.Q.value=.65;
+        musicFilter.frequency.value=4200;
+        musicFilter.Q.value=.75;
         synthBus=context.createGain();
         synthBus.connect(musicFilter);
         musicFilter.connect(music);
+        const bassFilter=context.createBiquadFilter();
+        bassFilter.type='lowpass';
+        bassFilter.frequency.value=920;
+        bassFilter.Q.value=1.1;
+        bassBus=context.createGain();
+        bassBus.connect(bassFilter);
+        bassFilter.connect(music);
         drums=makeDrums();
         nextBeat = context.currentTime + .03;
       }
