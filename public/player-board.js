@@ -89,7 +89,7 @@ function itemFace(option) {
 }
 function harbourShield(count) {
   return `<div class="shield harbour-shield" aria-label="${count} of 3 covered">
-    <div class="floating-crest"><img src="/assets/brand/kv-shield.png" alt=""><div class="crest-glass" style="--charge:${count/3*100}%"><i></i></div></div>
+    <div class="floating-crest"><img src="/assets/brand/sapphire-shield.png" alt=""><div class="crest-glass" style="--charge:${count/3*100}%"><i></i></div></div>
     <span class="crest-count">${count}<small>/3</small></span></div>`;
 }
 function animateCardToShield(card, target) {

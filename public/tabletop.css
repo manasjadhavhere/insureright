@@ -93,7 +93,7 @@
 .floating-crest { width:100%;height:100%;position:relative;animation:crestFloat 4.2s ease-in-out infinite;}
 .floating-crest img { width:100%;height:100%;display:block;pointer-events:none; }
 .crest-glass {
-  position:absolute;inset:0;mask:url('/assets/brand/kv-shield.png') center/contain no-repeat;
+  position:absolute;inset:0;mask:url('/assets/brand/sapphire-shield.png') center/contain no-repeat;
   background:linear-gradient(to top,#009b68ae var(--charge),transparent var(--charge));
   overflow:hidden;
 }
@@ -132,12 +132,24 @@
 @media(prefers-reduced-motion:reduce){.harbour-shield.deflect{animation:none;}}
 [data-clock]{font:700 1em var(--display);color:inherit;font-variant-numeric:tabular-nums}.hud [data-clock]{display:block;color:#fff}.urgent{color:#ffb365}
 #connection-error{position:fixed;bottom:0;left:0;right:0;text-align:center;background:#592f15;color:white;z-index:999}
-.venue #app{background:#09284c;position:relative;isolation:isolate}.venue #app:before{content:'';position:absolute;inset:15% 58% 10% 1%;background:url('/assets/brand/kv-shield.png') center/contain no-repeat;z-index:-1}.venue #app:has(.arena):before{display:none}
-.venue .harbour-shield{min-width:64px}.venue .tutorial-demo .harbour-shield{height:100%;aspect-ratio:1}.venue .harbour-shield .crest-count{font-size:clamp(18px,2vw,32px)}
-
+.venue #app {
+  position: relative;
+  isolation: isolate;
+  background: #09284c;
+}
 .venue #app:has(> .welcome) {
-  background: #061b3c url('/assets/brand/harbour.jpg') center / cover no-repeat;
+  background:
+    radial-gradient(ellipse 35% 27% at bottom right, #03162e 0%, #051e3bea 32%, transparent 100%),
+    #061b3c url('/assets/brand/welcome-harbour.jpg') center / cover no-repeat;
 }
-.venue #app:has(> .welcome)::before {
-  content: none;
+.venue #app:has(> .tutorial-room) {
+  background: #05112c url('/assets/brand/tutorial-desk.jpg') center / cover no-repeat;
 }
+.venue #app:has(> .finale-room) {
+  background: #081538 url('/assets/brand/finale-stage.jpg') center / cover no-repeat;
+}
+.venue .tutorial-room { margin-left: 49%; }
+.venue .finale-room { margin-left: 46%; }
+.venue .harbour-shield { min-width: 64px; }
+.venue .tutorial-demo .harbour-shield { height: 100%; aspect-ratio: 1; }
+.venue .harbour-shield .crest-count { font-size: clamp(18px,2vw,32px); }
