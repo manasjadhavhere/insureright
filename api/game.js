@@ -24,7 +24,7 @@ const swap="if (redis.call('GET',KEYS[1]) or 'null') ~= ARGV[1] then return 0 en
 module.exports=async (req,res)=>{
   res.setHeader('Cache-Control','private, no-store');
   if(req.method!=='POST')return res.status(405).end();
-  const cmd={...req.body,operator:!process.env.VERCEL || (!!process.env.OPERATOR_PIN && req.body?.pin===process.env.OPERATOR_PIN)};
+  const cmd={...req.body,operator:!process.env.OPERATOR_PIN || req.body?.pin===process.env.OPERATOR_PIN};
   const origin=process.env.PUBLIC_URL || (process.env.VERCEL?'https://'+req.headers.host:req.app.locals.origin);
   try {
     for(let attempt=0;attempt<8;attempt++){
@@ -33,7 +33,7 @@ module.exports=async (req,res)=>{
       const updated=JSON.stringify(g);
       if(process.env.VERCEL && updated!==old && !await redis(['EVAL',swap,1,key,old,updated]))continue;
       if(!process.env.VERCEL)memory=g;
-      return res.json({state:view(g,origin),reply,now:Date.now(),pinRequired:!!process.env.VERCEL});
+      return res.json({state:view(g,origin),reply,now:Date.now(),pinRequired:!!process.env.OPERATOR_PIN});
     }
     res.status(409).end();
   }catch(err){console.error(err.message);res.status(503).json({error:'Game storage unavailable',code:['STORAGE_CONFIG_MISSING','STORAGE_AUTH'].includes(err.code)?err.code:'GAME_UNAVAILABLE'});}
