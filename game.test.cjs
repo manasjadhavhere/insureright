@@ -7,7 +7,12 @@ async function setup(port){await ready(port);const browser=await chromium.launch
   await phone.locator('#name').waitFor();
   assert.equal(await display.locator('.welcome .game-logo').getAttribute('src'),'/logo.png');
   assert.equal(await phone.locator('.phone-intro .game-logo').getAttribute('src'),'/logo_true.png');
-  await phone.locator('#name').fill('Test Player');await phone.locator('#join').click();await display.getByText('WELCOME, TEST PLAYER').waitFor();await phone.getByText('Ready to').waitFor();const other=await browser.newPage();await other.goto(`http://127.0.0.1:${port}/play`);await other.getByText('in progress.').waitFor();await other.close();await phone.locator('#start').click();
+  await phone.locator('#name').fill('Test Player');await phone.locator('#join').click();await display.getByText('WELCOME, TEST PLAYER').waitFor();
+  const tutorialLogo=await display.locator('.tutorial-room .game-logo').boundingBox();
+  const tutorialBox=await display.locator('.tutorial-room').boundingBox();
+  assert.ok(tutorialLogo.x>display.viewportSize().width/2);
+  assert.ok(Math.abs((tutorialLogo.x+tutorialLogo.width/2)-(tutorialBox.x+(tutorialBox.width-display.viewportSize().width*0.05)/2))<2);
+  await phone.getByText('Ready to').waitFor();const other=await browser.newPage();await other.goto(`http://127.0.0.1:${port}/play`);await other.getByText('in progress.').waitFor();await other.close();await phone.locator('#start').click();
   await phone.locator('.phone-game').waitFor();
   assert.equal(await phone.locator('.phone-header .game-logo').getAttribute('src'),'/logo.png');
   return {browser,display,phone};}

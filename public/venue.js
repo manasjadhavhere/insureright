@@ -43,7 +43,7 @@ function display() {
   if (state.phase === 'welcome') {
     view = welcome();
   } else if (state.phase === 'tutorial') {
-    view = `<main class="lobby tutorial-room"><div class="eyebrow">WELCOME, ${esc(state.name.toUpperCase())}</div><h1>How to play</h1>${instructions()}<div class="tutorial-demo"><span>◆</span>${shield(1)}</div><p>Tap “Let’s play” on your phone.</p></main>`;
+    view = `<main class="lobby tutorial-room">${gameLogo('dark')}<div class="eyebrow">WELCOME, ${esc(state.name.toUpperCase())}</div><h1>How to play</h1>${instructions()}<div class="tutorial-demo"><span>◆</span>${shield(1)}</div><p>Tap “Let’s play” on your phone.</p></main>`;
   } else if (state.phase === 'round' || state.phase === 'result') {
     const q = state.question;
     view = `<main class="arena"><img class="scene" src="${esc(q.image)}" alt="${esc(q.imageDescription)}"><div class="vignette"></div>
@@ -55,10 +55,10 @@ function display() {
   } else if (state.phase === 'prize') {
     view = `<main class="lobby finale-room winner">${gameLogo('dark')}${victoryMessage()}${homeCountdown}</main>`;
   } else {
-    view = `<main class="lobby finale-room"><div class="eyebrow">Game complete</div><h1>Well played, ${esc(state.name)}!</h1><p>Your score <b>${state.scorePercent}%</b></p>${homeCountdown}</main>`;
+    view = `<main class="lobby finale-room">${gameLogo('dark')}<div class="eyebrow">Game complete</div><h1>Well played, ${esc(state.name)}!</h1><p>Your score <b>${state.scorePercent}%</b></p>${homeCountdown}</main>`;
   }
   const live = ['round','result'].includes(state.phase);
-  const branding=live?'':['welcome','prize'].includes(state.phase)?eventLogo:`<header class="event-branding">${eventLogo}${gameLogo('dark')}</header>`;
+  const branding=live?'':eventLogo;
   const reset=['end','prize'].includes(state.phase)?'':'<button id="reset">Reset game</button>';
   return `${branding}${view}<nav class="operator">${gameSound.button}<button id="fullscreen">Full screen</button>${reset}</nav>`;
 }

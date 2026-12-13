@@ -23,6 +23,16 @@
   background:#021634dc;
   border-radius:4px;
 }
+.venue .lobby:not(.winner) .game-logo {
+  width:min(26vw,46vh);
+  align-self:center;
+  margin-bottom:1.5vh;
+  filter:drop-shadow(0 .5vh 1vh #010e32);
+}
+.venue .tutorial-room {
+  padding-top:4.5vh;
+  padding-bottom:5vh;
+}
 .phone-header .game-logo {
   width:min(37vw,24vh,245px);
   min-width:0;
@@ -146,4 +156,5 @@
   .challenge-label {font-size:clamp(12px,2.9vw,2vh);}
   .challenge-label::before,.challenge-label::after {width:2em;}
   .venue>#app>.event-logo {top:48px;width:min(38vw,220px);}
+  .venue .lobby:not(.winner) .game-logo {width:min(64vw,38vh);}
 }
