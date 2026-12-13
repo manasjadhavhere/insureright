@@ -20,6 +20,7 @@ socket.on('state',s=>{
   if(isPlay && s.phase==='welcome' && previous.phase && previous.phase!=='welcome'){
     owned=false;
     token=null;
+    error='';
     localStorage.removeItem('ir-token');
   }
   if(!sameQuestion || s.phase!==previous.phase)selected=null;
@@ -34,11 +35,11 @@ socket.on('state',s=>{
   if(previous.phase==='prize' && s.phase!=='prize')stopVictory();
   state=s;
 
-  // A local server can confirm the score before the last rise has finished.
-  // Reduced motion and slower responses have no outstanding transition to wait for.
-  if(confirmed && s.accepted.length===3){
-    const fill=app.querySelector('#drop .crest-fill');
-    const animations=fill?.getAnimations?.() || [];
+  // Keep the board still while the final card lands, even with a fast local server.
+  if(confirmed && s.phase==='result'){
+    const board=app.querySelector('.board');
+    const animations=board?board.getAnimations({subtree:true})
+      .filter(a=>a.id==='absorb' || a.effect.target.classList.contains('crest-fill')):[];
     Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
       if(state!==s)return;
       updatePlayerBoard();
@@ -53,7 +54,6 @@ socket.on('state',s=>{
   render();
   if(won)celebrateVictory();
   if(deal){
-    document.querySelectorAll('.flying-card').forEach(card=>card.remove());
     app.querySelector('.board, .arena')?.classList.add('dealing');
   }
   if(!isPlay && charge)app.querySelector('.shield')?.classList.add('charging');
@@ -88,11 +88,13 @@ function updatePlayerBoard(){
   shield.querySelector('.crest-glass').style.setProperty('--charge',`${count/3*100}%`);
   for(const card of board.querySelectorAll('[data-id]')){
     const id=Number(card.dataset.id);
-    const used=correct.has(id);
-    card.classList.toggle('used',used);
+    const played=correct.has(id) || missId===id;
+    if(!played && card.classList.contains('played')){
+      for(const a of card.getAnimations())if(a.id==='absorb')a.cancel();
+    }
+    card.classList.toggle('played',played);
     card.classList.toggle('selected',selected===id);
-    card.classList.toggle('rejected',missId===id);
-    card.disabled=locked || used || missId===id;
+    card.disabled=locked || played;
   }
   drop.disabled=locked;
   drop.lastElementChild.textContent=count===3?'SHIELD FULL':locked?'ROUND COMPLETE':selected!==null?'TAP TO ADD':'DROP HERE';
@@ -118,13 +120,13 @@ function phone(){let inner='';
 if(state.phase==='welcome') inner=`<div class="phone-intro"><div class="eyebrow">The insurance challenge</div><h1>${gameLogo('light')}</h1><p>${state.mode} rounds · 100% to win</p>${harbourShield(0)}<label for="name">WHAT SHOULD WE CALL YOU?</label><input id="name" maxlength="30" placeholder="Your name" autocomplete="given-name"><button class="primary" id="join">Join game →</button>${error?`<p class="error">${esc(error)}</p>`:''}<small>Look up at the big screen to play.</small></div>`;
 else if(!owned) inner=`<div class="phone-intro"><div class="eyebrow">ONE PLAYER AT A TIME</div><h1>A game is<br><em>in progress.</em></h1><p>Please wait for the current player to finish, then scan again.</p>${harbourShield(0)}</div>`;
 else if(state.phase==='tutorial') inner=`<div class="phone-intro"><div class="eyebrow">YOU’RE IN, ${esc(state.name.toUpperCase())}!</div><h1>Ready to<br><em>play?</em></h1>${instructions()}<button class="primary" id="start">Let’s play →</button></div>`;
-else if(state.phase==='round'||state.phase==='result') inner=`<div class="phone-game"><div class="phone-meta"><span>ROUND ${state.round}/${state.total}</span><time data-clock></time><b>SCORE ${state.scorePercent}%</b></div><div class="phone-policy"><b>POLICY COVERS</b><span>${esc(state.question.policy)}</span></div><div class="board">${state.question.options.map((o,i)=>`<button class="answer a${i} ${state.accepted.includes(i)?'used':''} ${selected===i?'selected':''}" data-id="${i}" ${state.phase!=='round'||state.accepted.includes(i)?'disabled':''}>${itemFace(o)}<b>${esc(o.label)}</b></button>`).join('')}<button id="drop" class="drop" aria-label="Drop selected card into shield">${harbourShield(state.accepted.length)}<span>${selected!==null?'TAP TO ADD':'DROP HERE'}</span></button></div><div role="status" class="phone-feedback"></div></div>`;
-else if(state.phase==='prize') inner=`<div class="phone-intro prize-phone winner">${victoryMessage()}<button class="primary" id="finish">Finish →</button></div>`;
-else inner=`<div class="phone-intro"><div class="eyebrow">GAME COMPLETE</div><h1>Well played, <em>${esc(state.name)}.</em></h1><p>You scored ${state.scorePercent}%. Thanks for playing!</p><button class="primary" id="finish">Finish →</button></div>`;
+else if(state.phase==='round'||state.phase==='result') inner=`<div class="phone-game"><div class="phone-meta"><span>ROUND ${state.round}/${state.total}</span><time data-clock></time><b>SCORE ${state.scorePercent}%</b></div><div class="phone-policy"><b>POLICY COVERS</b><span>${esc(state.question.policy)}</span></div><div class="board">${state.question.options.map((o,i)=>`<button class="answer a${i}" data-id="${i}" ${state.phase!=='round'||state.accepted.includes(i)?'disabled':''}>${itemFace(o)}<b>${esc(o.label)}</b></button>`).join('')}<button id="drop" class="drop" aria-label="Drop selected card into shield">${harbourShield(state.accepted.length)}<span>${selected!==null?'TAP TO ADD':'DROP HERE'}</span></button></div><div role="status" class="phone-feedback"></div></div>`;
+else if(state.phase==='prize') inner=`<div class="phone-intro prize-phone winner">${victoryMessage()}${homeCountdown}</div>`;
+else inner=`<div class="phone-intro"><div class="eyebrow">GAME COMPLETE</div><h1>Well played, <em>${esc(state.name)}.</em></h1><p>You scored ${state.scorePercent}%. Thanks for playing!</p>${homeCountdown}</div>`;
 return `<div class="phone-header">${eventLogo}${state.phase==='welcome'?'':gameLogo('dark')}${gameSound.button}</div>${inner}`}
 function render(){document.body.className=isPlay?"controller":"venue"; if(!state.phase){app.textContent="Connecting…";return} app.innerHTML=isPlay?phone():display();gameSound.refresh();updateClock();if(!isPlay){document.querySelector('#fullscreen')?.addEventListener('click',()=>document.documentElement.requestFullscreen?.().catch(()=>alert('Use F11 for full screen.')));document.querySelector('#reset')?.addEventListener('click',()=>{if(confirm('Reset the current game and return to welcome?'))socket.emit('reset')});return}
 document.querySelector('#join')?.addEventListener('click',()=>socket.emit('join',{name:document.querySelector('#name').value,token}));document.querySelector('#name')?.addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#join').click()});
-for(const [id,event] of [['start','start'],['finish','finish']])document.querySelector('#'+id)?.addEventListener('click',()=>socket.emit(event,token));
+document.querySelector('#start')?.addEventListener('click',()=>socket.emit('start',token));
 const drop=app.querySelector('#drop');
   if(!drop)return;
   updatePlayerBoard();
@@ -136,10 +138,10 @@ const drop=app.querySelector('#drop');
     const missed=id===state.excludedId;
     pendingCards.add(id);
     const full=boardProgress().correct.size===3;
-    animateCardToShield(card,drop);
+    const shield=drop.querySelector('.shield');
+    animateCardToShield(card,shield);
     selected=null;
     updatePlayerBoard();
-    const shield=drop.querySelector('.shield');
     if(missed)flashMiss(shield);
     else {shield.classList.remove('deflect');playShieldImpact(shield);}
     gameSound.play('drop');

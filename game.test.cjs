@@ -11,7 +11,13 @@ async function setup(port){await ready(port);const browser=await chromium.launch
   await phone.locator('.phone-game').waitFor();
   assert.equal(await phone.locator('.phone-header .game-logo').getAttribute('src'),'/logo.png');
   return {browser,display,phone};}
-async function choose(phone,label,correct){await phone.locator('.answer').filter({hasText:label}).click();await phone.locator('#drop').click();if(correct)await phone.locator('.answer.used').filter({hasText:label}).or(phone.locator('.winner')).waitFor();else await phone.locator('.phone-feedback.bad').waitFor();}
+async function choose(phone,label,correct){
+  const card=phone.locator('.answer').filter({hasText:label});
+  await card.click();
+  await phone.locator('#drop').click();
+  await card.waitFor({state:'hidden'});
+  if(!correct)await phone.locator('.phone-feedback.bad').waitFor();
+}
 async function round(phone,correct){
   const policy=await phone.locator('.phone-policy span').innerText();
   const {options}=bank.find(q=>q.policy===policy);
@@ -22,7 +28,7 @@ async function round(phone,correct){
     assert.equal(await phone.locator('[data-clock]').getAttribute('data-stage'),'normal');
   }
   for(const o of options.filter(o=>o.covered).slice(0,correct?3:2)){
-    if(!await phone.locator('.answer.used').filter({hasText:o.label}).count())await choose(phone,o.label,true);
+    if(!await phone.locator('.answer.played').filter({hasText:o.label}).count())await choose(phone,o.label,true);
   }
   await phone.locator('#next').waitFor();
 }
@@ -46,7 +52,7 @@ test('five-question win, persistent prize, blocked second player and layout',asy
       };
     });
   }
-  assert.match(await phone.locator('.phone-meta').innerText(),/1\/5/);const cards=await phone.locator('.answer').all();for(const c of cards){const b=await c.boundingBox();assert.ok(b.x>=0&&b.x+b.width<=360&&b.y+b.height<=640)}const shield=await phone.locator('#drop').boundingBox();assert.ok(shield.y+shield.height<=640);await display.screenshot({path:'test-display.png'});await phone.screenshot({path:'test-phone.png'});const policy=await phone.locator('.phone-policy span').innerText();const first=bank.find(q=>q.policy===policy).options.find(o=>o.covered).label;const card=phone.locator('.answer').filter({hasText:first});let box=await card.boundingBox();await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);await phone.mouse.down();await phone.mouse.move(180,620,{steps:8});await phone.mouse.up();assert.equal(await phone.locator('.answer.used').count(),0);box=await card.boundingBox();const target=await phone.locator('#drop').boundingBox();await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);await phone.mouse.down();await phone.mouse.move(target.x+target.width/2,target.y+target.height/2,{steps:8});await phone.mouse.up();await phone.locator('.answer.used').filter({hasText:first}).waitFor();
+  assert.match(await phone.locator('.phone-meta').innerText(),/1\/5/);const cards=await phone.locator('.answer').all();for(const c of cards){const b=await c.boundingBox();assert.ok(b.x>=0&&b.x+b.width<=360&&b.y+b.height<=640)}const shield=await phone.locator('#drop').boundingBox();assert.ok(shield.y+shield.height<=640);await display.screenshot({path:'test-display.png'});await phone.screenshot({path:'test-phone.png'});const policy=await phone.locator('.phone-policy span').innerText();const first=bank.find(q=>q.policy===policy).options.find(o=>o.covered).label;const card=phone.locator('.answer').filter({hasText:first});let box=await card.boundingBox();await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);await phone.mouse.down();await phone.mouse.move(180,620,{steps:8});await phone.mouse.up();assert.equal(await phone.locator('.answer.played').count(),0);box=await card.boundingBox();const target=await phone.locator('#drop').boundingBox();await phone.mouse.move(box.x+box.width/2,box.y+box.height/2);await phone.mouse.down();await phone.mouse.move(target.x+target.width/2,target.y+target.height/2,{steps:8});await phone.mouse.up();await card.waitFor({state:'hidden'});
   for(let i=0;i<5;i++){
     assert.equal(await phone.locator('.clock-arc').getAttribute('pathLength'),String([60,50,45,30,25][i]));
     await round(phone,true);
@@ -65,15 +71,34 @@ test('five-question win, persistent prize, blocked second player and layout',asy
     assert.equal(await page.locator('canvas.victory-confetti').evaluate(el=>getComputedStyle(el).pointerEvents),'none');
     assert.ok(await page.evaluate(()=>winSounds.length===1 && winSounds[0]>1.5));
   }
-  assert.equal(await phone.locator('#finish').isEnabled(),true);
+  const brand=await display.locator('.winner .game-logo').boundingBox();
+  const message=await display.locator('.winner h1').boundingBox();
+  assert.ok(brand.x>display.viewportSize().width/2);
+  assert.ok(Math.abs(brand.x+brand.width/2-message.x-message.width/2)<2);
+  const deadline=await phone.evaluate(()=>state.deadline);
+  assert.equal(await display.evaluate(()=>state.deadline),deadline);
+  await phone.waitForTimeout(1200);
   await phone.reload();
   await phone.locator('.winner').waitFor();
+  assert.equal(await phone.evaluate(()=>state.deadline),deadline);
   assert.match(await phone.locator('.winner h1').textContent(),/gift hamper!/i);
   assert.equal(await phone.locator('.celebrating,canvas.victory-confetti').count(),0);
-  await phone.locator('#finish').click();
-  await display.getByText('Scan to play').waitFor();
-  await phone.locator('#join').waitFor();
+  await checkHomeReturn(display,phone);
 }finally{await browser.close()}});
+
+async function checkHomeReturn(display,phone){
+  for(const page of [display,phone]){
+    assert.equal(await page.locator('#finish,#reset').count(),0);
+    assert.match(await page.locator('[data-return-time]').textContent(),/^\d+s$/);
+  }
+  await Promise.all([
+    display.getByText('Scan to play').waitFor({timeout:16000}),
+    phone.locator('#join').waitFor({timeout:16000})
+  ]);
+  assert.equal(await phone.locator('#name').inputValue(),'');
+  assert.equal(await phone.evaluate(()=>localStorage.getItem('ir-token')),null);
+  assert.equal(await display.locator('.victory-confetti').count(),0);
+}
 test('a wrong first pick stays live and two correct picks earn six points',async()=>{
   const {browser,display,phone}=await setup(3401);
   try{
@@ -86,8 +111,18 @@ test('a wrong first pick stays live and two correct picks earn six points',async
       if(i<4)await phone.getByText('ROUND '+(i+2)+'/5').waitFor();
     }
     await phone.getByText('GAME COMPLETE').waitFor();
+    await display.getByText('Game complete').waitFor();
     await display.getByText('60%').waitFor();
-    await phone.locator('#finish').click();
+    // The controller should still go home if it misses the final server poll.
+    await phone.context().setOffline(true);
+    await checkHomeReturn(display,phone);
+    await phone.context().setOffline(false);
+    await phone.locator('#name').fill('Next player');
+    await phone.locator('#join').click();
+    await display.getByText('WELCOME, NEXT PLAYER').waitFor();
+    display.once('dialog',dialog=>dialog.accept());
+    await display.locator('#reset').click();
+    await display.getByText('Scan to play').waitFor();
   }finally{await browser.close();}
 });
 test('seven-question mode ends below target after seven unique rounds',async()=>{const {browser,phone}=await setup(3402);try{assert.match(await phone.locator('.phone-meta').innerText(),/1\/7/);for(let i=0;i<7;i++){await round(phone,false);await phone.locator('#next').click();if(i<6)await phone.getByText(`ROUND ${i+2}/7`).waitFor()}await phone.getByText('GAME COMPLETE').waitFor()}finally{await browser.close()}});
@@ -217,14 +252,17 @@ test('rapid drops update the shield before any response, with server-only points
     assert.equal(await phone.evaluate(()=>window.countOnRelease),'33%');
     assert.equal(await shield.getAttribute('aria-label'),'33% covered');
     assert.equal(await card.isDisabled(),true);
+    await card.waitFor({state:'hidden'});
+    assert.equal(await phone.locator('.answer:visible').count(),3);
     await tap(second);
     assert.equal(await shield.getAttribute('aria-label'),'67% covered');
-    assert.equal(await phone.locator('.answer.used').count(),2);
+    assert.equal(await phone.locator('.answer.played').count(),2);
     await tap(wrong);
     assert.match(await shield.getAttribute('class'),/\bdeflect\b/);
     assert.equal(await shield.getAttribute('aria-label'),'67% covered');
     assert.equal(await phone.locator('.answer:enabled').count(),0);
-    assert.equal(await phone.locator('.answer.rejected').innerText(),wrong.label);
+    await phone.locator('.answer').filter({hasText:wrong.label}).waitFor({state:'hidden'});
+    assert.equal(await phone.locator('.answer:visible').count(),1);
     assert.equal(await phone.evaluate(()=>state.accepted.length),0);
     assert.equal(await phone.locator('.phone-meta b').innerText(),'SCORE 0%');
     releaseAnswer();
