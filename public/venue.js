@@ -4,6 +4,7 @@ function gameLogo(surface){
   return `<img class="game-logo" src="${src}" width="2172" height="724" alt="Insure Right">`;
 }
 const pad = n => String(n).padStart(2, '0');
+const homeCountdown = '<div class="home-countdown">Returning home in <time data-return-time></time></div>';
 
 function welcome(){
   return `<main class="welcome">
@@ -52,13 +53,14 @@ function display() {
     <aside class="cover">${shield(state.accepted.length)}<b>${state.accepted.length+Number(state.missId!=null)}/3 cards played</b><div class="accepted">${state.accepted.map(i=>`<span>✓ ${esc(q.options[i].label)}</span>`).join('')}${state.missId!=null?`<span class="excluded">× ${esc(q.options[state.missId].label)}</span>`:''}</div></aside>
     ${state.phase==='result'?roundPopup():''}</main>`;
   } else if (state.phase === 'prize') {
-    view = `<main class="lobby finale-room winner">${victoryMessage()}</main>`;
+    view = `<main class="lobby finale-room winner">${gameLogo('dark')}${victoryMessage()}${homeCountdown}</main>`;
   } else {
-    view = `<main class="lobby finale-room"><div class="eyebrow">Game complete</div><h1>Well played, ${esc(state.name)}!</h1><p>Your score <b>${state.scorePercent}%</b></p><p>Tap Finish on your phone for the next player.</p></main>`;
+    view = `<main class="lobby finale-room"><div class="eyebrow">Game complete</div><h1>Well played, ${esc(state.name)}!</h1><p>Your score <b>${state.scorePercent}%</b></p>${homeCountdown}</main>`;
   }
   const live = ['round','result'].includes(state.phase);
-  const branding=live?'':state.phase==='welcome'?eventLogo:`<header class="event-branding">${eventLogo}${gameLogo('dark')}</header>`;
-  return `${branding}${view}<nav class="operator">${gameSound.button}<button id="fullscreen">Full screen</button><button id="reset">Reset game</button></nav>`;
+  const branding=live?'':['welcome','prize'].includes(state.phase)?eventLogo:`<header class="event-branding">${eventLogo}${gameLogo('dark')}</header>`;
+  const reset=['end','prize'].includes(state.phase)?'':'<button id="reset">Reset game</button>';
+  return `${branding}${view}<nav class="operator">${gameSound.button}<button id="fullscreen">Full screen</button>${reset}</nav>`;
 }
 
 

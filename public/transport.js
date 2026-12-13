@@ -3,7 +3,22 @@ function io(){
   let queue=Promise.resolve(), last='', connected=false, delay=320, cueSequence=0;
   let pendingCommands = 0;
   let pollController,dropController;
+  let homeTimer,expiredDeadline;
   const fire=(event,value)=>handlers.get(event)?.(value);
+  function publish(s,now){
+    const signature=s.phase==='welcome'?'welcome:'+s.mode:JSON.stringify(s);
+    if(signature===last)return;
+    clearTimeout(homeTimer);
+    last=signature;
+    if(s.phase==='end' || s.phase==='prize'){
+      // Return on the server's deadline even if the next poll is slow or offline.
+      homeTimer=setTimeout(()=>{
+        expiredDeadline=s.deadline;
+        publish({phase:'welcome',mode:s.total});
+      },Math.max(0,s.deadline-now));
+    }
+    fire('state',s);
+  }
   function post(cmd, signal){
     return fetch('/api/game',{
       method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(cmd), signal
@@ -22,6 +37,8 @@ function io(){
     }
     const data=await response.json();
     if(signal?.aborted)return;
+    // An in-flight reply from the previous game must not reopen the result.
+    if(expiredDeadline && data.state.deadline===expiredDeadline)return;
     window.gameClockOffset=data.now-Date.now();
     window.gameNeedsPin=data.pinRequired;
     if(!connected){connected=true;fire('connect');}
@@ -31,8 +48,7 @@ function io(){
     cueSequence=cues.at(-1)?.n||0;
     delete s.cues;
     if(data.reply)fire(...data.reply);
-    const signature=JSON.stringify(s);
-    if(signature!==last){last=signature;fire('state',s);}
+    publish(s,data.now);
     delay=s.phase==='welcome'?800:320;
     document.getElementById('connection-error')?.remove();
   }
@@ -95,6 +111,12 @@ function io(){
 // Keep beat position across board renders. Network clock corrections must never replay a tick.
 let clockDeadline, lastBeat;
 function updateClock(){
+  if(state.phase==='end' || state.phase==='prize'){
+    const countdown=document.querySelector('[data-return-time]');
+    const seconds=Math.max(1,Math.ceil((state.deadline-Date.now()-(window.gameClockOffset||0))/1000));
+    if(countdown && countdown.textContent!==seconds+'s')countdown.textContent=seconds+'s';
+    return;
+  }
   const clock=document.querySelector('[data-clock]');
   if(!clock || !state.deadline)return;
   const ms=Math.max(0,state.deadline-Date.now()-(window.gameClockOffset||0));

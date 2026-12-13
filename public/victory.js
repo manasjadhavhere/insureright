@@ -19,7 +19,7 @@ function celebrateVictory(){
   gameSound.win();
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 
-  // Let the confetti fill the screen without blocking the Finish button.
+  // Let the confetti fill the screen without blocking the audio controls.
   const canvas=document.createElement('canvas');
   canvas.className='victory-confetti';
   canvas.setAttribute('aria-hidden','true');

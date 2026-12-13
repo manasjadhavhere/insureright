@@ -62,6 +62,10 @@ test('the five timers expire in sequence and late drops cannot enter a new round
   }
   assert.equal(g.phase,'end');
   assert.equal(g.score,0);
+  assert.equal(g.deadline,start+15000);
+  assert.equal(play('finish',start+1000).g.phase,'end');
+  assert.equal(play('state',start+14999).g.phase,'end');
+  assert.equal(play('state',start+15000).g,null);
 });
 
 test('timeouts award partial points once, including across gaps between polls',()=>{
@@ -76,10 +80,12 @@ test('timeouts award partial points once, including across gaps between polls',(
     assert.equal(g.phase,'result');
     play('state',end+2800);
   }
-  play('state',400000);
+  const lastTimeout=g.deadline+2800+30000+2800+25000;
+  play('state',lastTimeout+2800);
   assert.equal(g.phase,'end');
   assert.equal(g.score,9);
   assert.equal(view(g,'').scorePercent,18);
+  assert.equal(play('state',400000).g,null);
 });
 
 test('the last 10-point result is shown before the automatic 100% hamper win',()=>{
@@ -96,4 +102,10 @@ test('the last 10-point result is shown before the automatic 100% hamper win',()
   assert.equal(g.phase,'prize');
   assert.equal(view(g,'').scorePercent,100);
   assert.equal(view(g,'').prize,'Gift hamper');
+  assert.equal(g.deadline,now+15000);
+  assert.equal(play('resume',now+14999).g.deadline,now+15000);
+  const next=action(g,{event:'join',name:'Next player'},now+15000);
+  assert.equal(next.g.phase,'tutorial');
+  assert.equal(next.g.score,0);
+  assert.notEqual(next.g.token,g.token);
 });

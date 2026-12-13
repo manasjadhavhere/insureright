@@ -1,3 +1,11 @@
+.home-countdown {
+  margin-top:1.2em;
+  font-size:clamp(15px,1.35vw,30px);
+  color:#c9e3ff;
+}
+.home-countdown time {font:800 1.2em var(--display);color:#ffda83;}
+.phone-intro:not(.winner) .home-countdown {color:#41546d;}
+.phone-intro:not(.winner) .home-countdown time {color:#964415;}
 .victory-confetti {
   position:fixed;
   inset:0;
@@ -14,12 +22,41 @@
   container-type:inline-size;
   filter:drop-shadow(0 .35em 1em #0007);
 }
+/* Anchor the stage backdrop and the shield to the same point at any aspect ratio. */
+.venue #app:has(> .winner) {
+  background-position:19% 46%;
+  overflow:hidden;
+}
+.venue .finale-room.winner {
+  margin-left:42%;
+  padding:8vh 4vw;
+  align-items:center;
+  text-align:center;
+  gap:2.4vh;
+}
+.venue .winner .game-logo {
+  width:min(30vw,54vh);
+  margin-bottom:3.5vh;
+  filter:drop-shadow(0 .5vh 1vh #010e32);
+}
+.venue .winner .eyebrow {justify-content:center;max-width:100%;text-wrap:balance;}
+.venue .winner h1 {max-width:100%;}
+.venue .winner .home-countdown {margin-top:2vh;}
 .venue .victory-shield {
   position:absolute;
   width:min(24vw,46vh);
   left:19%;
   top:46%;
   transform:translate(-50%,-50%);
+}
+@media (max-aspect-ratio: 6/5) {
+  .venue #app:has(> .winner) {
+    background:linear-gradient(0deg,#05163c 49%,transparent 62%),#05163c url('/assets/brand/finale-stage.jpg') calc(50% + 33vh) top / auto 60vh no-repeat;
+  }
+  .venue .finale-room.winner {margin:0;padding:50vh 6vw 3vh;gap:1.4vh;}
+  .venue .winner .game-logo {width:min(70vw,41vh);margin-bottom:1vh;}
+  .venue .victory-shield {top:29vh;left:50%;width:min(46vw,29vh);}
+  .venue #app:has(> .winner)>.event-logo {top:45px;width:min(34vw,200px);}
 }
 .victory-shield img {width:100%;display:block;}
 .victory-shield::before {
@@ -95,6 +132,6 @@
 @media (orientation:landscape) and (max-height:520px) {
   .prize-phone.winner {width:min(94vw,740px);display:grid;grid-template-columns:2fr 3fr;align-items:center;}
   .prize-phone .victory-shield {grid-row:1/4;width:min(30vw,54dvh);margin:auto;}
-  .prize-phone #finish {padding:6px;}
+  .prize-phone .home-countdown {margin-top:4px;}
   .prize-phone h1 {font-size:clamp(28px,9vh,44px);margin:6px auto;}
 }

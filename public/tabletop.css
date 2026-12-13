@@ -80,13 +80,8 @@
   text-wrap:balance;
 }
 .answer.selected { outline:3px solid var(--blue);outline-offset:2px; }
-.answer.used { opacity:.77; background:#e2f3d7;border-color:#136644; }
-.answer.used:after { color:#fff;background:#14694e; }
-.answer.rejected { background:#ffdfcf; border-color:#b51c37; }
-.answer.rejected:after {
-  content:'×'; position:absolute; top:5px; right:5px; border-radius:50%;
-  background:#ad1231; color:white; font:bold 20px/22px sans-serif; width:22px;
-}
+.answer.played {visibility:hidden;pointer-events:none;z-index:11;}
+.dealing .answer.played,.dealing .answer.dragging {animation:none;}
 .answer.dragging { z-index:10;box-shadow:4px 16px 16px #58351360; }
 .drop {
   touch-action:manipulation;

@@ -108,28 +108,19 @@ function playShieldImpact(shield) {
     {transform:'scale(1)'}
   ],{duration:190,easing:'ease-out'});
 }
-function animateCardToShield(card, target) {
+function animateCardToShield(card, shield) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const from = card.getBoundingClientRect();
-  const to = target.getBoundingClientRect();
+  const board = card.offsetParent.getBoundingClientRect();
+  const to = shield.getBoundingClientRect();
   const dragged = card.classList.contains('dragging');
-  const copy = card.cloneNode(true);
-  copy.removeAttribute('data-id');
-  copy.setAttribute('aria-hidden', 'true');
-  copy.disabled = true;
-  copy.className = 'answer flying-card';
-  Object.assign(copy.style, {
-    position:'fixed', left:from.left+'px', top:from.top+'px',
-    width:from.width+'px', height:from.height+'px', pointerEvents:'none',
-    transform:'none', zIndex:100, margin:0
-  });
-  document.body.append(copy);
-  const dx = to.left + to.width/2 - from.left - from.width/2;
-  const dy = to.top + to.height/2 - from.top - from.height/2;
-  const flight = copy.animate([
-    {transform:dragged?'scale(.66)':'scale(1)',opacity:dragged ? .5 : 1},
-    {transform:`translate(${dx}px,${dy}px) rotate(9deg) scale(.12)`,opacity:0}
-  ],{duration:dragged?90:145,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'});
-  flight.finished.then(()=>copy.remove(),()=>copy.remove());
+  // Start at the actual release transform, but aim from the card's untransformed layout box.
+  const dx=to.left+to.width/2-board.left-card.offsetLeft-card.offsetWidth/2;
+  const dy=to.top+to.height/2-board.top-card.offsetTop-card.offsetHeight/2;
+  const start=getComputedStyle(card).transform;
+  const end=`translate3d(${dx}px,${dy}px,0) rotate(${dx>0?12:-12}deg) scale(.03)`;
+  // The live button stays visible only for the flight. No duplicate in the corner.
+  card.animate({
+    transform:[start,end],opacity:[1,.96,0],visibility:['visible','visible']
+  },{id:'absorb',duration:dragged?175:270,easing:'cubic-bezier(.36,.06,.26,1)'});
 }
 

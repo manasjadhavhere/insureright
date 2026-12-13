@@ -31,7 +31,7 @@ npm start
 
 Use the laptop's actual Wi-Fi IPv4 address in place of the example. For a hosted deployment, set `PUBLIC_URL` to its public HTTPS origin. Set `PORT` if needed. The QR encodes `PUBLIC_URL/play`. To change an environment variable, stop and restart the server.
 
-The local operator reset on the venue screen asks for confirmation and abandons the current game. The reset control is intended for a trusted booth network; there is no authentication or admin access control. The gift hamper message remains visible until Finish or reset, and survives browser refresh/reconnection while the server is running. The game is a fictional educational demonstration, not policy advice.
+During play, the operator can reset the game from the venue screen after confirmation. Both the gift hamper and final score screens return home automatically after 15 seconds. Refreshing either screen keeps the original deadline. The display returns to the QR code and the phone returns to the name entry form. The game is a fictional educational demonstration.
 
 ## Edit the questions
 
