@@ -1,0 +1,100 @@
+.victory-confetti {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  z-index:5;
+  pointer-events:none;
+}
+.victory-shield {
+  position:relative;
+  aspect-ratio:1;
+  margin:auto;
+  isolation:isolate;
+  container-type:inline-size;
+  filter:drop-shadow(0 .35em 1em #0007);
+}
+.venue .victory-shield {
+  position:absolute;
+  width:min(24vw,46vh);
+  left:19%;
+  top:46%;
+  transform:translate(-50%,-50%);
+}
+.victory-shield img {width:100%;display:block;}
+.victory-shield::before {
+  content:'';
+  position:absolute;
+  z-index:-1;
+  inset:-30%;
+  background:radial-gradient(closest-side,#ffe096ac,transparent),repeating-conic-gradient(#ffe99850 0deg,transparent 6deg 16deg);
+  mask-image:radial-gradient(closest-side,#000 45%,transparent);
+}
+.victory-score {
+  position:absolute;
+  inset:0 0 10%;
+  display:flex;
+  justify-content:center;
+  align-items:baseline;
+  padding-top:31%;
+  color:#fff2b2;
+  font:800 32cqw/1 var(--display);
+  letter-spacing:-.035em;
+  text-shadow:0 .025em #de8a31,0 .06em .1em #06173f;
+}
+.victory-score small {color:#fff;font-size: .43em;letter-spacing:0;}
+.winner .eyebrow {
+  display:flex;
+  align-items:center;
+  gap:.7em;
+  color:#ffda83;
+  font-size:clamp(20px,2vw,48px);
+  letter-spacing:.17em;
+  overflow-wrap:anywhere;
+}
+.winner .eyebrow::before,.winner .eyebrow::after {
+  content:'';
+  width:2em;
+  height:2px;
+  background:linear-gradient(90deg,transparent,#ffd77a);
+}
+.winner .eyebrow::after {transform:rotate(180deg);}
+.winner em {display:block;color:#ffce68;}
+.venue .winner h1 {overflow-wrap:anywhere;text-wrap:balance;}
+.prize-phone.winner {
+  padding:clamp(12px,2vh,22px);
+  background:radial-gradient(ellipse at top,#164b8b,#061a42 65%);
+  border:2px solid #ffd987;
+  box-shadow:inset 0 0 0 4px #091c3b,inset 0 0 0 5px #bb8740,0 7px 16px #33170066;
+  color:white;
+}
+.prize-phone .victory-shield {width:min(32dvh,55vw,214px);margin-bottom:14px;}
+.prize-phone .eyebrow {justify-content:center;font-size:clamp(16px,4.7vw,21px);letter-spacing:.09em;}
+.prize-phone h1 {font-size:clamp(32px,11vw,52px);margin:10px auto 16px;}
+.celebrating .victory-shield img {animation:crestArrival .85s cubic-bezier(.18,.7,.2,1) both;}
+.celebrating .victory-shield::before {animation:goldRays 4s ease-out both;}
+.celebrating .victory-score {animation:scoreStamp .55s .42s both;}
+.celebrating .eyebrow,.celebrating h1 {animation:winnerRise .55s .12s both;}
+@keyframes crestArrival {
+  0% {opacity:0;transform:perspective(800px) translateY(20%) rotateY(-85deg) scale(.5);}
+  60% {opacity:1;transform:perspective(800px) rotateY(10deg) scale(1.08);}
+  100% {transform:perspective(800px) rotateY(0deg);}
+}
+@keyframes goldRays {
+  from {opacity:0;transform:scale(.5) rotate(-25deg);}
+  36% {opacity:1;transform:scale(1.18) rotate(15deg);}
+  to {opacity:.45;transform:scale(1) rotate(52deg);}
+}
+@keyframes scoreStamp {
+  from {opacity:0;transform:scale(1.8);}
+  40% {opacity:1;transform:scale(.9);}
+  70% {transform:scale(1.07);}
+  to {transform:scale(1);}
+}
+@keyframes winnerRise {from {opacity:0;transform:translateY(.25em);}}
+@media (orientation:landscape) and (max-height:520px) {
+  .prize-phone.winner {width:min(94vw,740px);display:grid;grid-template-columns:2fr 3fr;align-items:center;}
+  .prize-phone .victory-shield {grid-row:1/4;width:min(30vw,54dvh);margin:auto;}
+  .prize-phone #finish {padding:6px;}
+  .prize-phone h1 {font-size:clamp(28px,9vh,44px);margin:6px auto;}
+}

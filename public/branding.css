@@ -1,0 +1,149 @@
+/* Both supplied marks have the same transparent space above and below the artwork. */
+.game-logo {
+  display:block;
+  width:100%;
+  height:auto;
+  aspect-ratio:5/1;
+  object-fit:cover;
+  object-position:50% 51%;
+}
+.event-branding {
+  position:absolute;
+  left:3vw;
+  top:4vh;
+  display:flex;
+  align-items:center;
+  gap:1.25vw;
+  z-index:1;
+}
+.event-branding .game-logo {
+  width:clamp(175px,17vw,340px);
+  padding:.5vw .7vw;
+  box-sizing:content-box;
+  background:#021634dc;
+  border-radius:4px;
+}
+.phone-header .game-logo {
+  width:min(37vw,24vh,245px);
+  min-width:0;
+  flex-shrink:1;
+}
+.phone-header #audio-toggle {flex:none;}
+.phone-intro h1:has(.game-logo) {margin:16px auto 12px;}
+.hud.player {
+  display:flex;
+  align-items:center;
+  gap:1vw;
+}
+.player .game-logo {
+  width:clamp(108px,11vw,268px);
+  flex:none;
+}
+.player .game-logo+div {padding-left:1vw;border-left:1px solid #9ecef763;}
+.hud.player b {max-width:24vw;}
+
+/* The left side of the harbour is reserved for the crystal shield. */
+.welcome {
+  --gold:#ffd191;
+  width:50vw;
+  margin-left:43vw;
+  min-height:100dvh;
+  padding:7vh 0 10vh;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:white;
+  text-shadow:0 2px 10px #001434;
+}
+.challenge-label {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:1.2em;
+  font:800 clamp(14px,1.2vw,32px)/1.15 var(--display);
+  color:var(--gold);
+  text-transform:uppercase;
+  letter-spacing:.21em;
+}
+.challenge-label::before,.challenge-label::after {
+  content:"";
+  width:5em;
+  height:1px;
+  background:linear-gradient(90deg,transparent,var(--gold));
+}
+.challenge-label::after {transform:rotate(180deg);}
+.welcome h1 {
+  width:min(100%,95vh);
+  margin:2.5vh auto;
+  filter:drop-shadow(0 .6vh 1vh #000e2377);
+}
+.welcome>p {
+  font-size:clamp(16px,1.64vw,44px);
+  color:#f1f7ff;
+  text-wrap:balance;
+}
+.game-facts {
+  display:flex;
+  align-items:center;
+  margin-top:2.4vh;
+  color:#d4e8ff;
+  font:800 clamp(13px,1.3vw,34px)/1.2 var(--display);
+  letter-spacing:.06em;
+  text-transform:uppercase;
+}
+.game-facts span {display:flex;align-items:center;gap:.5em;padding-inline:1.1em;}
+.game-facts span+span {border-left:1px solid #7aa2ce88;}
+.welcome svg {fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;}
+.game-facts svg {width:1.24em;height:1.24em;stroke-width:1.75;color:var(--gold);}
+.join-panel {
+  display:flex;
+  align-items:center;
+  gap:1.1em;
+  margin-top:4.8vh;
+  padding:.47em 1.15em .47em .47em;
+  border:1px solid #79b4df;
+  border-radius:.46em;
+  background:linear-gradient(120deg,#155189ef,#062857fa 55%,#041d45f5);
+  box-shadow:inset 0 1px 1px #d3efff55,0 .35em 1em #00102b70;
+  font-size:min(2.55vw,5vh);
+}
+.qr-frame {
+  position:relative;
+  width:4.95em;
+  padding:.12em;
+  border-radius:.24em;
+  --line:linear-gradient(var(--gold) 0 0);
+  background:
+    var(--line) left top,var(--line) left top,var(--line) right top,var(--line) right top,
+    var(--line) left bottom,var(--line) left bottom,var(--line) right bottom,var(--line) right bottom;
+  background-size:22% .07em,.07em 22%;
+  background-repeat:no-repeat;
+}
+.qr-frame img {width:100%;aspect-ratio:1;display:block;background:white;border-radius:.12em;}
+.scan-prompt {display:grid;justify-items:center;gap:.28em;}
+.scan-prompt svg {width:1.3em;height:1.3em;stroke-width:2.6;color:#bcdfff;}
+.scan-beam {color:#ffad58;stroke-width:3.5;animation:scan 2.5s ease-in-out infinite alternate;}
+.scan-prompt h2 {font-size:1.15em;line-height:1;letter-spacing:.015em;}
+@keyframes scan {from{transform:translateY(-10px)}to{transform:translateY(10px)}}
+@media (max-aspect-ratio: 16/9) {
+  .venue #app:has(> .welcome) {background-position:20% center;}
+}
+@media (max-aspect-ratio: 3/2) {
+  .welcome {margin-left:47vw;width:51vw;}
+  .game-facts {font-size:1.4vw;}
+}
+@media (max-aspect-ratio: 6/5) {
+  .venue #app:has(> .welcome) {
+    background:linear-gradient(0deg,#021737 41%,transparent 62%),#061b3c url('/assets/brand/welcome-harbour.jpg') left top/auto 56vh no-repeat;
+  }
+  .welcome {margin:0 auto;width:94vw;padding:43vh 0 4vh;justify-content:center;}
+  .welcome h1 {width:min(90%,54vh);margin:1.7vh auto;}
+  .welcome>p {font-size:clamp(15px,2.2vh,26px);}
+  .game-facts {font-size:clamp(10px,2.6vw,2vh);margin-top:1.6vh;}
+  .join-panel {font-size:min(5.9vw,3.8vh);margin-top:3vh;}
+  .challenge-label {font-size:clamp(12px,2.9vw,2vh);}
+  .challenge-label::before,.challenge-label::after {width:2em;}
+  .venue>#app>.event-logo {top:48px;width:min(38vw,220px);}
+}

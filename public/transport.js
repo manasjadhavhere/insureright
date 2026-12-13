@@ -92,11 +92,50 @@ function io(){
     send(cmd);
   }};
 }
+// Keep beat position across board renders. Network clock corrections must never replay a tick.
+let clockDeadline, lastBeat;
 function updateClock(){
   const clock=document.querySelector('[data-clock]');
-  if(!clock||!state.deadline)return;
-  const remaining=Math.max(0,Math.ceil((state.deadline-Date.now()-(window.gameClockOffset||0))/1000));
-  clock.textContent=(state.phase==='result'?'Next · ':'')+remaining+'s';
-  clock.classList.toggle('urgent',remaining<=5);
+  if(!clock || !state.deadline)return;
+  const ms=Math.max(0,state.deadline-Date.now()-(window.gameClockOffset||0));
+  if(state.phase==='result'){
+    const label='Next · '+Math.ceil(ms/1000)+'s';
+    if(clock.textContent!==label)clock.textContent=label;
+    clock.dataset.stage='next';
+    clock.removeAttribute('aria-label');
+    return;
+  }
+  // A terminal drop locks the phone immediately, even before its result arrives.
+  if(state.phase!=='round' || (isPlay && document.getElementById('drop')?.disabled))return;
+  if(clockDeadline!==state.deadline){
+    clockDeadline=state.deadline;
+    lastBeat=state.seconds*2+1;
+  }
+  const beat=Math.min(lastBeat,Math.ceil(ms/500),state.seconds*2);
+  const seconds=Math.ceil(beat/2);
+  const stage=seconds<=5?'urgent':seconds<=10?'warning':'normal';
+  if(!clock.firstElementChild){
+    clock.innerHTML=`<svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round">
+      <circle cx="20" cy="20" r="17" opacity=".26"/>
+      <circle class="clock-arc" cx="20" cy="20" r="17" pathLength="${state.seconds}" stroke-dasharray="${state.seconds}" transform="rotate(-90 20 20)"/>
+      <path d="M20 10v10l7 4" stroke-width="3.8"/>
+    </svg><span class="clock-value"></span>`;
+    clock.setAttribute('role','timer');
+  }
+  if(clock.dataset.seconds!==String(seconds)){
+    clock.dataset.stage=stage;
+    clock.dataset.seconds=seconds;
+    clock.setAttribute('aria-label',seconds+' seconds remaining');
+    clock.querySelector('.clock-value').textContent=seconds+'s';
+    clock.querySelector('.clock-arc').setAttribute('stroke-dashoffset',state.seconds-seconds);
+  }
+  if(beat===lastBeat)return;
+  lastBeat=beat;
+  if(!beat || (beat%2 && stage!=='urgent'))return;
+  gameSound.tick(stage,beat);
+  if(stage!=='normal' && !matchMedia('(prefers-reduced-motion: reduce)').matches){
+    clock.querySelector('.clock-value').animate(
+      [{transform:'scale(1.16)'},{transform:'scale(1)'}],{duration:200,easing:'ease-out'});
+  }
 }
-setInterval(updateClock,100);
+setInterval(updateClock,50);

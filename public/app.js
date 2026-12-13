@@ -13,6 +13,7 @@ socket.on('invalidToken',()=>{owned=false;token=null;localStorage.removeItem('ir
 socket.on('joinError',m=>{gameSound.play("wrong");error=m;render()});
 socket.on('state',s=>{
   const previous=state;
+  const won=s.phase==='prize' && s.scorePercent===100 && previous.phase && previous.phase!=='prize' && (!isPlay || owned);
   const sameQuestion=s.round===previous.round && s.question?.id===previous.question?.id;
   const deal=s.phase==='round' && (!sameQuestion || previous.phase!=='round');
   const charge=sameQuestion && s.accepted?.length>previous.accepted?.length;
@@ -25,8 +26,12 @@ socket.on('state',s=>{
   const confirmed=sameQuestion && pendingCards.has(s.selected) &&
     (s.missId===s.selected || s.accepted.includes(s.selected));
   if(!sameQuestion || s.phase!=='round')pendingCards.clear();
-  else for(const id of s.accepted)pendingCards.delete(id);
-  if(!confirmed || s.phase==='prize')gameSound.transition(previous,s);
+  else {
+    for(const id of s.accepted)pendingCards.delete(id);
+    pendingCards.delete(s.missId);
+  }
+  if(!confirmed && !won)gameSound.transition(previous,s);
+  if(previous.phase==='prize' && s.phase!=='prize')stopVictory();
   state=s;
 
   // A local server can confirm the score before the last rise has finished.
@@ -36,8 +41,7 @@ socket.on('state',s=>{
     const animations=fill?.getAnimations?.() || [];
     Promise.allSettled(animations.map(a=>a.finished)).then(()=>{
       if(state!==s)return;
-      if(s.phase==='prize')render();
-      else updatePlayerBoard();
+      updatePlayerBoard();
     });
     return;
   }
@@ -47,16 +51,14 @@ socket.on('state',s=>{
     return;
   }
   render();
+  if(won)celebrateVictory();
   if(deal){
     document.querySelectorAll('.flying-card').forEach(card=>card.remove());
     app.querySelector('.board, .arena')?.classList.add('dealing');
   }
   if(!isPlay && charge)app.querySelector('.shield')?.classList.add('charging');
-  if(!isPlay && s.phase==='result' && s.missId!=null){
-    const shield=app.querySelector('.cover .shield');
-    shield.style.setProperty('--prior-level',sameQuestion ? previous.accepted.length : 0);
-    shield.classList.add('deflect');
-  }
+  if(!isPlay && sameQuestion && ['round','result'].includes(s.phase) && s.missId!=null && previous.missId==null)
+    flashMiss(app.querySelector('.cover .shield'));
 });
 socket.on('chooseSettled',cmd=>{
   // An unacknowledged card (failed request or rejected move) becomes playable again.
@@ -65,59 +67,64 @@ socket.on('chooseSettled',cmd=>{
   updatePlayerBoard();
 });
 
+function boardProgress(){
+  const missId=pendingCards.has(state.excludedId) ? state.excludedId : state.missId;
+  const correct=new Set([...state.accepted,...pendingCards]);
+  correct.delete(missId);
+  return {missId,correct,picks:correct.size+Number(missId!=null)};
+}
 function updatePlayerBoard(){
   const board=app.querySelector('.phone-game');
   if(!board)return;
-  const missId=pendingCards.has(state.excludedId) ? state.excludedId : state.missId;
-  const missed=missId!=null;
-  const count=missed ? 0 : state.accepted.length+pendingCards.size;
+  const {missId,correct,picks}=boardProgress();
+  const count=correct.size;
   const finished=state.phase==='result';
-  const locked=finished || missed || count===3 || !Number.isInteger(state.excludedId);
+  const locked=finished || picks>=3 || !Number.isInteger(state.excludedId);
   const drop=board.querySelector('#drop');
   const shield=drop.querySelector('.shield');
-  shield.classList.toggle('deflect',missed);
   shield.classList.toggle('charged',count>0);
-  shield.setAttribute('aria-label',`${count} of 3 covered`);
-  shield.querySelector('.crest-count b').textContent=count;
+  shield.setAttribute('aria-label',coverage(count)+' covered');
+  shield.querySelector('.crest-count b').textContent=coverage(count);
   shield.querySelector('.crest-glass').style.setProperty('--charge',`${count/3*100}%`);
   for(const card of board.querySelectorAll('[data-id]')){
     const id=Number(card.dataset.id);
-    const used=!missed && (state.accepted.includes(id) || pendingCards.has(id));
+    const used=correct.has(id);
     card.classList.toggle('used',used);
     card.classList.toggle('selected',selected===id);
     card.classList.toggle('rejected',missId===id);
-    card.disabled=locked || used;
+    card.disabled=locked || used || missId===id;
   }
   drop.disabled=locked;
-  drop.lastElementChild.textContent=missed?'NOT COVERED':count===3?'SHIELD FULL':finished?'ROUND COMPLETE':selected!==null?'TAP TO ADD':'DROP HERE';
-  board.querySelector('.phone-meta b').textContent=`${state.score} / 100 POINTS`;
+  drop.lastElementChild.textContent=count===3?'SHIELD FULL':locked?'ROUND COMPLETE':selected!==null?'TAP TO ADD':'DROP HERE';
+  board.querySelector('.phone-meta b').textContent=`SCORE ${state.scorePercent}%`;
   const feedback=board.querySelector('.phone-feedback');
-  feedback.textContent=finished ? state.message : missed ? 'Outside the policy! Shield emptied.' :
-    count ? count+' of 3 covered' : 'Drag a card to the shield, or tap a card then the shield.';
+  feedback.textContent=finished && count<3 ? state.message : picks ?
+    `${picks}/3 cards played · ${count} covered` : 'Drag a card to the shield, or tap a card then the shield.';
   feedback.classList.toggle('good',count===3);
-  feedback.classList.toggle('bad',missed || (finished && count<3));
+  feedback.classList.toggle('bad',missId!=null || (finished && count<3));
+  if(finished && count===3 && !board.querySelector('.round-popup'))
+    board.querySelector('.board').insertAdjacentHTML('beforeend',roundPopup());
   if(finished && !board.querySelector('#next')){
     const next=document.createElement('button');
     next.className='primary next';
     next.id='next';
-    next.textContent='Next question →';
+    next.textContent=state.round===state.total?'See results →':'Next question →';
     next.addEventListener('click',()=>socket.emit('next',token));
     board.append(next);
   }
   updateClock();
 }
 function phone(){let inner='';
-if(state.phase==='welcome') inner=`<div class="phone-intro"><div class="eyebrow">WELCOME TO</div><h1>Insure <em>Right.</em></h1><p>${mode(state.mode)} · 100-point target</p>${harbourShield(0)}<label for="name">WHAT SHOULD WE CALL YOU?</label><input id="name" maxlength="30" placeholder="Your name" autocomplete="given-name"><button class="primary" id="join">Join game →</button>${error?`<p class="error">${esc(error)}</p>`:''}<small>Look up at the big screen to play.</small></div>`;
+if(state.phase==='welcome') inner=`<div class="phone-intro"><div class="eyebrow">The insurance challenge</div><h1>${gameLogo('light')}</h1><p>${state.mode} rounds · 100% to win</p>${harbourShield(0)}<label for="name">WHAT SHOULD WE CALL YOU?</label><input id="name" maxlength="30" placeholder="Your name" autocomplete="given-name"><button class="primary" id="join">Join game →</button>${error?`<p class="error">${esc(error)}</p>`:''}<small>Look up at the big screen to play.</small></div>`;
 else if(!owned) inner=`<div class="phone-intro"><div class="eyebrow">ONE PLAYER AT A TIME</div><h1>A game is<br><em>in progress.</em></h1><p>Please wait for the current player to finish, then scan again.</p>${harbourShield(0)}</div>`;
-else if(state.phase==='tutorial') inner=`<div class="phone-intro"><div class="eyebrow">YOU’RE IN, ${esc(state.name.toUpperCase())}!</div><h1>Ready to<br><em>play?</em></h1><ol><li>Read the incident and policy on the big screen.</li><li>Drag three covered items into your shield. One is outside the policy.</li><li>Each full shield earns 20 points. Reach 100 within ${state.total} questions to win.</li></ol><button class="primary" id="start">Let’s play →</button></div>`;
-else if(state.phase==='round'||state.phase==='result') inner=`<div class="phone-game"><div class="phone-meta"><span>ROUND ${state.round}/${state.total}</span><time data-clock></time><b>${state.score} / 100 POINTS</b></div><div class="phone-policy"><b>POLICY COVERS</b><span>${esc(state.question.policy)}</span></div><div class="board">${state.question.options.map((o,i)=>`<button class="answer a${i} ${state.accepted.includes(i)?'used':''} ${selected===i?'selected':''}" data-id="${i}" ${state.phase!=='round'||state.accepted.includes(i)?'disabled':''}>${itemFace(o)}<b>${esc(o.label)}</b></button>`).join('')}<button id="drop" class="drop" aria-label="Drop selected card into shield">${harbourShield(state.accepted.length)}<span>${selected!==null?'TAP TO ADD':'DROP HERE'}</span></button></div><div role="status" class="phone-feedback ${state.phase==='result'?(state.accepted.length===3?'good':'bad'):''}">${esc(state.message||'Drag a card to the shield, or tap a card then the shield.')}</div>${state.phase==='result'?'<button class="primary next" id="next">Next question →</button>':''}</div>`;
-else if(state.phase==='prize') inner=`<div class="phone-intro prize-phone"><div class="eyebrow">FULLY COVERED! +20 • YOU DID IT!</div><h1>${state.prizeIndex===null?'Pick your <em>prize.</em>':'It’s <em>yours!</em>'}</h1><p>${state.prizeIndex===null?'Tap one card to reveal your surprise.':'Show the big screen to our team.'}</p>${prizes()}${state.prizeIndex!==null?'<button class="primary" id="finish">Finish →</button>':''}</div>`;
-else inner=`<div class="phone-intro"><div class="eyebrow">GAME COMPLETE</div><h1>Well played, <em>${esc(state.name)}.</em></h1><p>You scored ${state.score} / 100. Thanks for playing!</p>${harbourShield(3)}<button class="primary" id="finish">Finish →</button></div>`;
-return `<div class="phone-header">${logo}<b>Insure <em>Right</em></b>${gameSound.button}</div>${inner}`}
+else if(state.phase==='tutorial') inner=`<div class="phone-intro"><div class="eyebrow">YOU’RE IN, ${esc(state.name.toUpperCase())}!</div><h1>Ready to<br><em>play?</em></h1>${instructions()}<button class="primary" id="start">Let’s play →</button></div>`;
+else if(state.phase==='round'||state.phase==='result') inner=`<div class="phone-game"><div class="phone-meta"><span>ROUND ${state.round}/${state.total}</span><time data-clock></time><b>SCORE ${state.scorePercent}%</b></div><div class="phone-policy"><b>POLICY COVERS</b><span>${esc(state.question.policy)}</span></div><div class="board">${state.question.options.map((o,i)=>`<button class="answer a${i} ${state.accepted.includes(i)?'used':''} ${selected===i?'selected':''}" data-id="${i}" ${state.phase!=='round'||state.accepted.includes(i)?'disabled':''}>${itemFace(o)}<b>${esc(o.label)}</b></button>`).join('')}<button id="drop" class="drop" aria-label="Drop selected card into shield">${harbourShield(state.accepted.length)}<span>${selected!==null?'TAP TO ADD':'DROP HERE'}</span></button></div><div role="status" class="phone-feedback"></div></div>`;
+else if(state.phase==='prize') inner=`<div class="phone-intro prize-phone winner">${victoryMessage()}<button class="primary" id="finish">Finish →</button></div>`;
+else inner=`<div class="phone-intro"><div class="eyebrow">GAME COMPLETE</div><h1>Well played, <em>${esc(state.name)}.</em></h1><p>You scored ${state.scorePercent}%. Thanks for playing!</p><button class="primary" id="finish">Finish →</button></div>`;
+return `<div class="phone-header">${eventLogo}${state.phase==='welcome'?'':gameLogo('dark')}${gameSound.button}</div>${inner}`}
 function render(){document.body.className=isPlay?"controller":"venue"; if(!state.phase){app.textContent="Connecting…";return} app.innerHTML=isPlay?phone():display();gameSound.refresh();updateClock();if(!isPlay){document.querySelector('#fullscreen')?.addEventListener('click',()=>document.documentElement.requestFullscreen?.().catch(()=>alert('Use F11 for full screen.')));document.querySelector('#reset')?.addEventListener('click',()=>{if(confirm('Reset the current game and return to welcome?'))socket.emit('reset')});return}
 document.querySelector('#join')?.addEventListener('click',()=>socket.emit('join',{name:document.querySelector('#name').value,token}));document.querySelector('#name')?.addEventListener('keydown',e=>{if(e.key==='Enter')document.querySelector('#join').click()});
-for(const [id,event] of [['start','start'],['next','next'],['finish','finish']])document.querySelector('#'+id)?.addEventListener('click',()=>socket.emit(event,token));
-document.querySelectorAll('[data-prize]').forEach(b=>b.addEventListener('click',()=>socket.emit('prize',{token,index:Number(b.dataset.prize)})));
+for(const [id,event] of [['start','start'],['finish','finish']])document.querySelector('#'+id)?.addEventListener('click',()=>socket.emit(event,token));
 const drop=app.querySelector('#drop');
   if(!drop)return;
   updatePlayerBoard();
@@ -128,11 +135,13 @@ const drop=app.querySelector('#drop');
     if(!card || card.disabled)return;
     const missed=id===state.excludedId;
     pendingCards.add(id);
-    const full=!missed && state.accepted.length+pendingCards.size===3;
+    const full=boardProgress().correct.size===3;
     animateCardToShield(card,drop);
     selected=null;
     updatePlayerBoard();
-    if(!missed)playShieldImpact(drop.querySelector('.shield'));
+    const shield=drop.querySelector('.shield');
+    if(missed)flashMiss(shield);
+    else {shield.classList.remove('deflect');playShieldImpact(shield);}
     gameSound.play('drop');
     gameSound.play(missed?'wrong':full?'full':'correct');
     socket.emit('choose',{token,ids:[...pendingCards]});

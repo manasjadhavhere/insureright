@@ -87,13 +87,18 @@ function itemFace(option) {
   const row = Math.floor(art / 4);
   return `<span class="card-illustration" aria-hidden="true" style="background-position:${column * 100 / 3}% ${row * 25}%"></span>`;
 }
+const coverage=count=>Math.round(count/3*100)+'%';
 function harbourShield(count) {
-  return `<div class="shield harbour-shield" aria-label="${count} of 3 covered">
+  return `<div class="shield harbour-shield" aria-label="${coverage(count)} covered">
     <div class="floating-crest">
       <img src="/assets/brand/sapphire-shield.png" alt="">
       <div class="crest-glass" style="--charge:${count/3*100}%"><div class="crest-fill"></div></div>
-      <span class="crest-count"><b>${count}</b><small>/3</small></span>
+      <span class="crest-count"><b>${coverage(count)}</b></span>
     </div></div>`;
+}
+function flashMiss(shield){
+  shield.classList.add('deflect');
+  setTimeout(()=>shield.classList.remove('deflect'),450);
 }
 function playShieldImpact(shield) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;

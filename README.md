@@ -1,6 +1,6 @@
 # Insure Right
 
-A two-screen, single-player booth game. The server holds the active game, scoring and prize selection. A phone reconnects using a token in its browser's local storage. Keep the Node process running during the event; restarting it clears the current game. There is one active game per server.
+A two-screen, single-player booth game. The server holds the active game and score. A phone reconnects using a token in its browser's local storage. Keep the Node process running during the event; restarting it clears the current game. There is one active game per server.
 
 ## Deploy from GitHub to Vercel
 
@@ -9,7 +9,7 @@ A two-screen, single-player booth game. The server holds the active game, scorin
 3. Set **OPERATOR_PIN** to a private staff PIN for hosted resets. Optionally set **GAME_KEY** to a unique identifier if multiple booths or projects share the database. Default preview keys are isolated from production. Leave **PUBLIC_URL** unset to generate the QR for the deployment being visited.
 4. Deploy or redeploy after setting variables. Open the production domain at **/display**, enable fullscreen, and scan the QR from a separate phone. Both devices need internet access. Check that the timer agrees, a drop plays through the display speakers, and a timeout deals the next round.
 
-Hosted sessions use atomic Redis updates. Both browsers poll the same game endpoint. Each question allows 30 seconds. Correct and incorrect results stay visible for 3.5 seconds; a timeout stays visible for 2.8 seconds. The next question starts automatically. The final prize stays visible until Finish.
+Hosted sessions use atomic Redis updates. Both browsers poll the same game endpoint. Questions 1–5 allow 60, 50, 45, 30 and 25 seconds respectively. In seven-question mode, the final two questions also allow 25 seconds. Each round ends with three distinct picks or a timeout. The result stays visible for 3.5 seconds after three picks and 2.8 seconds after a timeout. The next question starts automatically. The player can also advance from the result screen.
 
 ## Run on a laptop
 
@@ -31,7 +31,7 @@ npm start
 
 Use the laptop's actual Wi-Fi IPv4 address in place of the example. For a hosted deployment, set `PUBLIC_URL` to its public HTTPS origin. Set `PORT` if needed. The QR encodes `PUBLIC_URL/play`. To change an environment variable, stop and restart the server.
 
-The local operator reset on the venue screen asks for confirmation and abandons the current game. The reset control is intended for a trusted booth network; there is no authentication or admin access control. A winner's revealed prize remains visible until Finish or reset, and survives browser refresh/reconnection while the server is running. The game is a fictional educational demonstration, not policy advice.
+The local operator reset on the venue screen asks for confirmation and abandons the current game. The reset control is intended for a trusted booth network; there is no authentication or admin access control. The gift hamper message remains visible until Finish or reset, and survives browser refresh/reconnection while the server is running. The game is a fictional educational demonstration, not policy advice.
 
 ## Edit the questions
 
@@ -59,11 +59,11 @@ To add question six:
 }
 ```
 
-For question seven, save `assets/questions/question-seven.svg`, copy the new object, give it the unique ID `question-seven`, update its image path, description, question, policy and four options, and insert it after question six with a comma between the objects. Six questions still use the five-question demo; seven or more automatically enable seven unique questions. A game ends immediately at 100 points. Questions and card corners are shuffled each session.
+For question seven, save `assets/questions/question-seven.svg`, copy the new object, give it the unique ID `question-seven`, update its image path, description, question, policy and four options, and insert it after question six with a comma between the objects. Six questions still use the five-question demo; seven or more automatically enable seven unique questions. A 100% overall score wins the gift hamper. Questions and card corners are shuffled each session.
 
 ## Test
 
-The active phone receives the current round’s excluded card ID so it can show green or red on release. A player with browser developer tools could inspect that ID. The server checks every drop against its own question bank and deadline. Three distinct covered cards earn 20 points. An excluded card empties the shield and ends that round with zero points. Earlier rounds keep their points.
+The active phone receives the current round’s excluded card ID so it can show green or red on release. A player with browser developer tools could inspect that ID. The server checks every drop against its own question bank and deadline. A wrong card uses one pick and flashes red. Correct cards stay in the shield. Zero, one, two and three correct cards earn 0, 3, 6 and 10 points respectively, including when time runs out. The shield shows the current coverage rounded to 0%, 33%, 67% or 100%. A full shield triggers the 10-point popup. The scoreboard shows total points as a percentage of 50 in a five-question game or 70 in a seven-question game.
 
 Run `npm test` for the automated two-browser game checks. The tests use installed Chrome, start temporary local servers, and create and remove a temporary seven-question bank. Check the QR, touch interactions, screen readability, Wi-Fi, firewall and projector with the actual phone and venue hardware before the event.
 
