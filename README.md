@@ -1,10 +1,18 @@
 # Insure Right
 
-A two-screen, single-player booth game. The server holds the active game and score. A phone reconnects using a token in its browser's local storage. Keep the Node process running during the event; restarting it clears the current game. There is one active game per server.
+A two-screen, single-player booth game. A phone reconnects using a token in its browser's local storage. The server keeps the game state and results across browser sessions.
+
+## Event results
+
+Open **/results** on the same deployment as the event. Anyone with the link can read player names, scores and start times. The page opens on today in India time. Pick another date or use **Winners only** to see just the perfect scores. Results refresh every 30 seconds while visible. Select **Refresh** for an immediate update.
+
+Each game gets a separate record when the player presses **Let’s play**. A tutorial alone does not count. The day is fixed at the start of play in Asia/Kolkata. Repeated names remain separate. Scores update at each round settlement, including timeouts. Resetting early leaves an incomplete entry with the points already awarded. Only a completed perfect score earns **Winner**. If both screens close, the next game or results request processes elapsed timers.
+
+On Vercel, the game and results API share the same configured Redis store. Results use a daily hash under the game key with no application expiry. Keep the same database and GAME_KEY across production deployments. Changing either selects a different history. No separate server is needed. Games completed before this feature cannot be recovered.
 
 ## Deploy from GitHub to Vercel
 
-1. Import this repository as a Vercel project. Use the repository root and the Other framework preset. The checked-in configuration runs `npm run build`, publishes `dist/`, and deploys the two Node functions under `api/`.
+1. Import this repository as a Vercel project. Use the repository root and the Other framework preset. The checked-in configuration runs `npm run build`, publishes `dist/`, and deploys the Node functions under `api/`.
 2. Connect an Upstash Redis database to the project. Set **UPSTASH_REDIS_REST_URL** and **UPSTASH_REDIS_REST_TOKEN** to its REST endpoint and write token. The integration names **KV_REST_API_URL** and **KV_REST_API_TOKEN** also work. Keep these in Vercel environment settings.
 3. Set **OPERATOR_PIN** to a private staff PIN for hosted resets. Optionally set **GAME_KEY** to a unique identifier if multiple booths or projects share the database. Default preview keys are isolated from production. Leave **PUBLIC_URL** unset to generate the QR for the deployment being visited.
 4. Deploy or redeploy after setting variables. Open the production domain at **/display**, enable fullscreen, and scan the QR from a separate phone. Both devices need internet access. Check that the timer agrees, a drop plays through the display speakers, and a timeout deals the next round.
@@ -15,7 +23,7 @@ The instructions screen releases the booth two minutes after joining if the play
 
 ## Run on a laptop
 
-Install Node.js 20 or later, then open PowerShell in this folder:
+Use Node.js 22.13 or later for local play. The local server saves to `data/venue.sqlite` on this machine. That database is excluded from Git and is independent of the Vercel event. Open PowerShell in this folder and run
 
 ```powershell
 npm install

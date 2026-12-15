@@ -1,0 +1,75 @@
+@font-face{font-family:Barlow;src:url('/assets/fonts/barlow-latin-500-normal.woff2');font-display:swap}
+@font-face{font-family:Arena;src:url('/assets/fonts/barlow-condensed-latin-800-normal.woff2');font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f0f4fa;color:#0a284f;font:16px Barlow,Arial,sans-serif}
+.wrap{width:min(1060px,92%);margin:auto}
+header{background:linear-gradient(90deg,#031836e6,#041f48b8 50%,#041d43cf),url('/assets/brand/welcome-harbour.jpg') center 82%/cover;color:white;padding:34px 0 76px}
+header img{display:block;width:206px;aspect-ratio:5/1;object-fit:cover}
+.headline,dl,.filters,footer,button,.toggle{display:flex;align-items:center}
+.headline,footer{justify-content:space-between}
+.headline{margin-top:26px}
+h1,dd{font:normal clamp(42px,5.5vw,72px)/1 Arena,Impact,sans-serif;text-transform:uppercase;margin:0}
+dl{margin:0;gap:32px}
+dl div{border-left:1px solid #ffffff59;padding-left:24px}
+dt,th,.date{font-size:13px;letter-spacing:.09em;text-transform:uppercase}
+dt{color:#d9eaff}
+dd{font-size:38px;margin-top:5px}
+#winners{color:#ffc45f}
+section{margin:-40px 0 44px;border-radius:16px;overflow:hidden;background:white;box-shadow:0 8px 36px #07234a12}
+.filters{gap:12px;padding:22px 28px;align-items:flex-end}
+.date{display:grid;gap:7px;color:#405775}
+button,input{font:inherit;cursor:pointer;color:#0a284f}
+button,input[type=date]{background:white;border:1px solid #bccce0;border-radius:8px;padding:0 15px;font-size:16px;height:42px;gap:6px}
+input[type=date]{width:172px;text-transform:none;letter-spacing:normal;color-scheme:light}
+button:hover{background:#edf4ff}
+#refresh{background:#0a3566;border-color:#0a3566;color:white}
+#refresh:hover{background:#114c8c}
+#refresh:disabled{opacity:.65}
+.toggle{margin:0 12px 0 auto;gap:10px;cursor:pointer;height:42px;position:relative}
+.toggle input{position:absolute;opacity:0}
+.toggle span{background:#8294ac;border-radius:20px;padding:3px;width:42px}
+.toggle span:before{display:block;content:'';background:white;width:18px;height:18px;border-radius:50%;transition:transform .15s}
+.toggle input:checked+span{background:#075dab}
+.toggle input:checked+span:before{transform:translateX(18px)}
+.toggle input:focus-visible+span{outline:3px solid #ff853e;outline-offset:3px}
+table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:18px 28px;border-bottom:1px solid #e4ecf5}
+th{background:#edf3fa;font-weight:normal;color:#405775;padding-block:14px}
+th:first-child{width:39%}
+td:first-child{overflow-wrap:anywhere;font-size:18px}
+td:nth-child(2),small,footer{color:#48617e}
+td:nth-child(2){white-space:nowrap}
+td strong{font:normal 23px Arena}
+small{margin-left:10px;white-space:nowrap}
+.winner{display:inline-flex;gap:6px;align-items:center;background:#fff2cd;border:1px solid #f5d687;color:#794005;border-radius:22px;padding:5px 12px}
+.winner:before{content:'★';color:#b96400}
+.playing{color:#026957}
+.incomplete{color:#96421e}
+#empty{text-align:center;margin:0;padding:55px 10px;color:#48617e}
+#error{padding:14px 28px;margin:0;background:#fff2e9;color:#8a3200}
+footer{padding:16px 28px;font-size:14px;gap:8px;flex-wrap:wrap}
+@media(max-width:740px){
+  header{padding:24px 0 64px}
+  header img{width:154px}
+  .headline{margin-top:22px}
+  h1{font-size:clamp(30px,8vw,45px)}
+  dl{gap:12px}
+  dl div{padding-left:10px}
+  dt,th{font-size:11px;letter-spacing:.04em}
+  dd{font-size:26px}
+  .filters{flex-wrap:wrap;padding:16px;gap:12px}
+  .toggle{margin:0 auto 0 0}
+  .date{flex:1}
+  input[type=date]{width:100%;min-width:0}
+  th,td{padding:14px 6px}
+  th:first-child,td:first-child{padding-left:12px;width:32%}
+  th:last-child,td:last-child{padding-right:10px}
+  td:first-child{font-size:16px}
+  td,footer{font-size:13px}
+  td strong{font-size:19px}
+  small{display:block;margin:0;font-size:12px}
+  .winner{gap:3px;padding:4px 6px}
+  footer{padding:14px 12px}
+}
+@media(max-width:620px){.date{flex-basis:62%}}
+@media(max-width:380px){.wrap{width:96%}dl{gap:6px}dl div{padding-left:5px}th,td{padding-inline:3px}}

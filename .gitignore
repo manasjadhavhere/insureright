@@ -2,6 +2,7 @@ node_modules/
 test-display.png
 test-phone.png
 data/test-bank.json
+data/venue.sqlite*
 dist/
 .vercel/
 .env*

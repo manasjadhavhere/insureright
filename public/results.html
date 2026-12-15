@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="#061b3c">
+  <title>Event results · Insure Right</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/results.css">
+  <script src="/results.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="/logo.png" alt="Insure Right">
+      <div class="headline">
+        <h1>Event results</h1>
+        <dl>
+          <div><dt>Games</dt><dd id="games">—</dd></div>
+          <div><dt>Winners</dt><dd id="winners">—</dd></div>
+        </dl>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section aria-label="Player results">
+      <div class="filters">
+        <label class="date">Event date
+          <input id="date" type="date" required>
+        </label>
+        <button type="button" id="today">Today</button>
+        <label class="toggle"><input type="checkbox" id="only"><span></span>Winners only</label>
+        <button type="button" id="refresh">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 10a8 8 0 1 0 0 5M20 4v6h-6"/></svg>
+          Refresh
+        </button>
+      </div>
+      <p id="error" role="alert" hidden></p>
+      <table>
+        <thead><tr><th>Player</th><th>Start (IST)</th><th>Score</th><th>Result</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <p id="empty" role="status">Loading results…</p>
+      <footer><span id="summary"></span><span id="updated"></span></footer>
+    </section>
+  </main>
+</body>
+</html>

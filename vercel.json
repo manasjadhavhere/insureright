@@ -1,1 +1,14 @@
-{"framework":null,"buildCommand":"npm run build","outputDirectory":"dist","functions":{"api/game.js":{"includeFiles":"{data/questions.json,assets/questions/**}"}},"rewrites":[{"source":"/play","destination":"/index.html"},{"source":"/display","destination":"/index.html"}]}
+{
+  "framework": null,
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "functions": {
+    "api/game.js": {"includeFiles":"{data/questions.json,assets/questions/**}"},
+    "api/results.js": {"includeFiles":"{data/questions.json,assets/questions/**}"}
+  },
+  "rewrites": [
+    {"source":"/play","destination":"/index.html"},
+    {"source":"/display","destination":"/index.html"},
+    {"source":"/results","destination":"/results.html"}
+  ]
+}
