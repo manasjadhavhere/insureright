@@ -36,7 +36,8 @@ module.exports=async (req,res)=>{
       const updated=JSON.stringify(g);
       if(process.env.VERCEL && updated!==old && !await redis(['EVAL',swap,1,key,old,updated]))continue;
       if(!process.env.VERCEL)memory=g;
-      return res.json({state:view(g,origin,cmd.token),reply,now:Date.now(),pinRequired:!!process.env.OPERATOR_PIN});
+      const viewerToken=reply?.[0]==='joined' ? reply[1].token : cmd.token;
+      return res.json({state:view(g,origin,viewerToken),reply,now:Date.now(),pinRequired:!!process.env.OPERATOR_PIN});
     }
     res.status(409).end();
   }catch(err){console.error(err.message);res.status(503).json({error:'Game storage unavailable',code:['STORAGE_CONFIG_MISSING','STORAGE_AUTH'].includes(err.code)?err.code:'GAME_UNAVAILABLE'});}

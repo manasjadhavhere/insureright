@@ -11,6 +11,8 @@ A two-screen, single-player booth game. The server holds the active game and sco
 
 Hosted sessions use atomic Redis updates. Both browsers poll the same game endpoint. Questions 1–5 allow 60, 50, 45, 30 and 25 seconds respectively. In seven-question mode, the final two questions also allow 25 seconds. Each round ends with three distinct picks or a timeout. The result stays visible for 3.5 seconds after three picks and 2.8 seconds after a timeout. The next question starts automatically. The player can also advance from the result screen.
 
+The instructions screen releases the booth two minutes after joining if the player has not started. Once play begins, only the round and result timers apply. If a join response is lost, keep the same phone tab open so it can recover the session on its next successful poll.
+
 ## Run on a laptop
 
 Install Node.js 20 or later, then open PowerShell in this folder:

@@ -81,6 +81,9 @@ const starterArt = new Map([
   ]
 ]);
 function itemFace(option) {
+  if (typeof option.art === 'string' && /^\/assets\/questions\/[a-z0-9-]+\.jpg$/.test(option.art)) {
+    return `<span class="card-illustration" aria-hidden="true" style="background-image:url('${option.art}');background-size:contain;background-repeat:no-repeat;background-position:center"></span>`;
+  }
   const art = Number.isInteger(option.art) ? option.art : starterArt.get(option.label);
   if (!(art >= 0 && art < 20)) return '<span class="policy-seal" aria-hidden="true">§</span>';
   const column = art % 4;

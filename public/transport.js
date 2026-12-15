@@ -92,7 +92,8 @@ function io(){
       const controller=new AbortController();
       pollController=controller;
       const timeout=setTimeout(()=>controller.abort(new Error('Game request timed out')),8000);
-      try{await request({event:'state',token:isPlay ? token : undefined}, controller.signal);}
+      try{await request({event:'state',token:isPlay ? token : undefined,
+        joinKey:isPlay ? sessionStorage.getItem('ir-join') || undefined : undefined}, controller.signal);}
       catch(error){if(!controller.signal.aborted || controller.signal.reason?.name!=='AbortError')showConnectionError(error);}
       finally{clearTimeout(timeout);pollController=undefined;}
     }

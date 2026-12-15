@@ -5,6 +5,7 @@ const pendingCards = new Set();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 socket.on('connect',()=>{if(isPlay && token)socket.emit('resume',token)});
 socket.on('joined',d=>{
+  sessionStorage.removeItem('ir-join');
   const alreadyOwned = owned && token===d.token;
   token=d.token;owned=true;localStorage.setItem('ir-token',token);error='';
   if(!alreadyOwned)render();
@@ -13,6 +14,18 @@ socket.on('invalidToken',()=>{owned=false;token=null;localStorage.removeItem('ir
 socket.on('joinError',m=>{gameSound.play("wrong");error=m;render()});
 socket.on('state',s=>{
   const previous=state;
+  // A sleeping phone can miss the home screen between two different players.
+  if(isPlay && owned && s.controller===false){
+    if(localStorage.getItem('ir-token')===token)localStorage.removeItem('ir-token');
+    owned=false;
+    token=null;
+    selected=null;
+    pendingCards.clear();
+    stopVictory();
+    state=s;
+    render();
+    return;
+  }
   const won=s.phase==='prize' && s.scorePercent===100 && previous.phase && previous.phase!=='prize' && (!isPlay || owned);
   const sameQuestion=s.round===previous.round && s.question?.id===previous.question?.id;
   const deal=s.phase==='round' && (!sameQuestion || previous.phase!=='round');
@@ -79,6 +92,10 @@ function updatePlayerBoard(){
   const {missId,correct,picks}=boardProgress();
   const count=correct.size;
   const finished=state.phase==='result';
+  if(finished && state.review){
+    board.querySelector('.phone-policy b').textContent='Outside cover · '+state.review.label;
+    board.querySelector('.phone-policy span').textContent=state.review.reason;
+  }
   const locked=finished || picks>=3 || !Number.isInteger(state.excludedId);
   const drop=board.querySelector('#drop');
   const shield=drop.querySelector('.shield');
@@ -135,7 +152,10 @@ function render(){document.body.className=isPlay?"controller":"venue"; if(!state
 const joinBtn=document.querySelector('#join');
 joinBtn?.addEventListener('click',()=>{
   joinBtn.disabled=true;
-  Promise.resolve(socket.emit('join',{name:document.querySelector('#name').value,token})).finally(()=>{if(joinBtn.isConnected)joinBtn.disabled=false;});
+  const joinKey=sessionStorage.getItem('ir-join') ||
+    Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('');
+  sessionStorage.setItem('ir-join',joinKey);
+  Promise.resolve(socket.emit('join',{name:document.querySelector('#name').value,token,joinKey})).finally(()=>{if(joinBtn.isConnected)joinBtn.disabled=false;});
 });
 document.querySelector('#name')?.addEventListener('keydown',e=>{if(e.key==='Enter')joinBtn?.click()});
 const startBtn=document.querySelector('#start');

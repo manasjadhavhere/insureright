@@ -49,7 +49,7 @@ function display() {
     view = `<main class="arena"><img class="scene" src="${esc(q.image)}" alt="${esc(q.imageDescription)}"><div class="vignette"></div>
     <div class="hud player">${gameLogo('dark')}<div><small>Player</small><b>${esc(state.name)}</b></div></div>
     <div class="hud score"><time data-clock></time><small>Round ${pad(state.round)} / ${pad(state.total)}</small><b>Score ${state.scorePercent}%</b></div>
-    <section class="brief"><h1>${esc(q.question)}</h1><div class="policy"><small>Policy covers</small><p>${esc(q.policy)}</p></div></section>
+    <section class="brief"><h1>${esc(q.question)}</h1><div class="policy"><small>${state.review?'Outside cover · '+esc(state.review.label):'Policy covers'}</small><p>${esc(state.review?.reason ?? q.policy)}</p></div></section>
     <aside class="cover">${shield(state.accepted.length)}<b>${state.accepted.length+Number(state.missId!=null)}/3 cards played</b><div class="accepted">${state.accepted.map(i=>`<span>✓ ${esc(q.options[i].label)}</span>`).join('')}${state.missId!=null?`<span class="excluded">× ${esc(q.options[state.missId].label)}</span>`:''}</div></aside>
     ${state.phase==='result'?roundPopup():''}</main>`;
   } else if (state.phase === 'prize') {

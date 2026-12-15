@@ -1,6 +1,30 @@
 const test=require('node:test'),assert=require('node:assert/strict');
 const {action,view}=require('./lib/game');
 
+test('every standard round has four illustrated options and reveals its exclusion only after play',()=>{
+  const bank=require('./data/questions.json');
+  const fs=require('node:fs'),path=require('node:path');
+  for(const q of bank){
+    const excluded=q.options.find(o=>!o.covered);
+    assert.equal(new Set(q.options.map(o=>o.art)).size,4,q.id);
+    assert.equal(new Set(q.options.map(o=>o.explanation)).size,4,q.id);
+    for(const option of q.options){
+      assert.match(option.art,/^\/assets\/questions\/[a-z0-9-]+\.jpg$/);
+      assert.ok(fs.existsSync(path.join(__dirname,option.art)),option.art);
+    }
+    for(const omitted of q.options){
+      const {g,play}=setup();
+      g.questions[0]=q;
+      assert.equal(view(g,'').review,undefined);
+      assert.equal(view(g,'',g.token).review,undefined);
+      const ids=q.options.map((_,i)=>i).filter(i=>q.options[i]!==omitted);
+      play('choose',3000,ids);
+      assert.equal(g.roundPoints,omitted===excluded?10:6,q.id);
+      assert.deepEqual(view(g,'').review,{label:excluded.label,reason:excluded.explanation});
+    }
+  }
+});
+
 function setup(){
   const {g}=action(null,{event:'join',name:'Player'},1000);
   const play=(event,now,ids)=>action(g,{event,token:g.token,round:g.index+1,ids},now);
@@ -110,7 +134,24 @@ test('the last 10-point result is shown before the automatic 100% hamper win',()
   assert.notEqual(next.g.token,g.token);
 });
 
+test('lost join response recovers only for the joining phone and abandoned tutorials expire',()=>{
+  const joinKey='a'.repeat(32);
+  const {g}=action(null,{event:'join',name:'First',joinKey},1000);
+  assert.equal(action(g,{event:'state',joinKey:'b'.repeat(32)},2000).reply,undefined);
+  assert.deepEqual(action(g,{event:'state',joinKey},3000).reply,['joined',{token:g.token}]);
+  assert.equal(action(g,{event:'join',name:'Other'},120999).reply[0],'joinError');
+  const next=action(g,{event:'join',name:'Other'},121000).g;
+  assert.equal(next.name,'Other');
+  assert.equal(view(next,'',g.token).controller,false);
+  assert.equal(view(next,'',next.token).controller,true);
+  action(next,{event:'start',token:next.token},122000);
+  assert.equal(action(next,{event:'state'},241000).g.phase,'round');
+});
+
 test('corrupted or incompatible stored state resets cleanly to welcome',()=>{
+  const {g}=setup();
+  assert.equal(action({...g,deadline:null},{event:'state'},5000).g,null);
+  assert.equal(action({...g,questions:[g.questions[0],null]},{event:'state'},5000).g,null);
   for(const bad of [{},{phase:'round',index:0,questions:[]},{phase:'round',index:9,questions:[{}]}]){
     const res=action(bad,{event:'state'},5000);
     assert.equal(res.g,null);

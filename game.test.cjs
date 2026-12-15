@@ -26,6 +26,7 @@ async function choose(phone,label,correct){
 async function round(phone,correct){
   const policy=await phone.locator('.phone-policy span').innerText();
   const {options}=bank.find(q=>q.policy===policy);
+  assert.equal(await phone.evaluate(()=>state.review),undefined);
   if(!correct){
     await choose(phone,options.find(o=>!o.covered).label,false);
     assert.equal(await phone.locator('#next').count(),0);
@@ -36,6 +37,9 @@ async function round(phone,correct){
     if(!await phone.locator('.answer.played').filter({hasText:o.label}).count())await choose(phone,o.label,true);
   }
   await phone.locator('#next').waitFor();
+  const excluded=options.find(o=>!o.covered);
+  assert.equal(await phone.locator('.phone-policy span').textContent(),excluded.explanation);
+  assert.equal(await phone.locator('.phone-policy b').textContent(),'Outside cover · '+excluded.label);
 }
 test('five-question win, persistent prize, blocked second player and layout',async()=>{const {browser,display,phone}=await setup(3401);try{
   for(const page of [display,phone]){
@@ -152,7 +156,7 @@ test('wide controller art, legacy card data, and audio controls', async () => {
     assert.equal(await display.locator('#audio-toggle').getAttribute('aria-pressed'),'false');
     await display.locator('#audio-toggle').click();
     await display.waitForFunction(()=>document.querySelector('#audio-toggle').getAttribute('aria-pressed')==='true');
-    const faces = await phone.evaluate(()=>state.question.options.map(({label})=>itemFace({label})));
+    const faces = await phone.evaluate(()=>state.question.options.map(itemFace));
     assert.ok(faces.every(face=>face.includes('background-position')));
     const shield = await phone.locator('.drop').boundingBox();
     assert.ok(shield.width>300 && shield.x>0);
