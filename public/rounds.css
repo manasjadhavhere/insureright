@@ -28,15 +28,15 @@
   93%{transform:none;opacity:0}
 }
 @media(prefers-reduced-motion:reduce){.demo-card{animation:none}}
-.arena .vignette{background:linear-gradient(0deg,#020f23 0%,#031834eb 23%,transparent 57%,transparent 76%,#03152ebd)}
+.arena .vignette{background:linear-gradient(0deg,#020f23bf,transparent 39%,transparent 79%,#03152e9c)}
 .brief{bottom:3vh;padding:1.6vh 1.4vw;background:#03162eed;border-radius:14px;border:1px solid #93bcde66;text-shadow:none}
 .brief .ask{display:block;color:#ffe498;letter-spacing:.06em;text-transform:uppercase;font:800 max(14px,1.18vw) var(--display);margin-bottom:.45em}
-.brief h1{font-size:min(2.45vw,4.45vh);line-height:1.09;max-width:none;text-wrap:balance}
+.brief h1{font-size:min(2.205vw,4.005vh);line-height:1.09;max-width:none;text-wrap:balance}
 .policy,.phone-policy{background:#fff1bc;color:#081f3d;border:0;border-left:5px solid #ff8c29;border-radius:7px}
 .policy{padding:.8vh 1vw;margin-top:1.25vh}
 .policy small,.phone-policy b{display:block;color:#913400;letter-spacing:.08em}
-.policy small{font-size:max(14px,1.1vw)}
-.policy p{line-height:1.15}
+.policy small{font-size:max(14px,1.18vw);font-weight:800}
+.policy p{line-height:1.15;font-weight:600}
 .phone-policy b{font-size:12px}
 .outcome.bad{bottom:auto;top:21vh}
 .cover{background:#03162eda;padding:1.2vw;border-radius:14px}
@@ -45,6 +45,7 @@
 .review-screen h1{font-size:min(4.5vh,4vw);line-height:1.1}
 .review-screen header p{font-size:clamp(14px,1.8vh,22px);color:#c4def7}
 .review-screen time{margin-left:auto;font:800 1.3em var(--display);color:#ffdf91}
+.review-screen #audio-toggle{background:#031329;color:white;border:1px solid #93bcde;border-radius:7px;padding:10px;font:15px Barlow}
 #skip{background:#ffad55;color:#08203e;border:0;border-radius:8px;padding:12px 18px;font:800 18px var(--display);cursor:pointer}
 .review-screen section{overflow:auto;flex:1;display:flex;flex-direction:column;gap:.75vh}
 .recap{border:1px solid #366083;border-radius:9px;background:#0b2a4d;flex:1;display:grid;align-content:center}

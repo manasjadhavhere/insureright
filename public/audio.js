@@ -1,51 +1,109 @@
-// The soundtrack and instrument cues are synthesized locally, including on offline LANs.
+// Original orchestral recordings share a Web Audio mix with live game effects.
 const gameSound = (() => {
   const player = location.pathname === '/play';
   const key = 'insure-right-audio-' + (player ? 'player' : 'venue');
   let enabled = localStorage.getItem(key) !== 'off';
-  let context, compressor, master, music, synthBus, panLeft, panRight, bassBus, delaySend, musicFilter, drums, fanfare, timer, nextBeat, beat = 0;
-  // 118 BPM modern B2B broadcast groove: confident, crisp, and engaging without sounding arcade-like.
-  const eighth = 60 / 118 / 2;
-  // 16-bar D-major progression with warm maj9/m9/sus4 voicings:
-  // A: Dmaj9 - Bm9 - Gmaj9 - A9sus4 (x2) | B: Em11 - F#m7 - Gmaj9 - A7sus4 (x2)
-  const chords = [
-    { bass:50, vo:[57,61,64,66], mel:[62,64,66,69,73] },
-    { bass:47, vo:[57,61,62,66], mel:[62,64,66,69,73] },
-    { bass:43, vo:[55,59,62,66], mel:[62,64,66,69,71] },
-    { bass:45, vo:[55,59,62,64], mel:[62,64,67,69,71] },
-    { bass:50, vo:[57,61,64,66], mel:[62,64,66,69,73] },
-    { bass:47, vo:[57,61,62,66], mel:[62,64,66,69,73] },
-    { bass:43, vo:[55,59,62,66], mel:[62,64,66,69,74] },
-    { bass:45, vo:[55,59,62,64], mel:[61,64,67,69,73] },
-    { bass:52, vo:[55,59,62,66], mel:[62,64,66,67,71] },
-    { bass:54, vo:[57,61,64,69], mel:[61,64,66,69,73] },
-    { bass:43, vo:[59,62,66,69], mel:[62,64,66,69,71] },
-    { bass:45, vo:[57,62,64,67], mel:[64,66,67,69,74] },
-    { bass:52, vo:[55,59,62,66], mel:[62,64,66,67,71] },
-    { bass:54, vo:[57,61,64,69], mel:[61,64,66,69,73] },
-    { bass:43, vo:[59,62,66,69], mel:[62,64,66,69,74] },
-    { bass:45, vo:[55,59,62,64], mel:[61,64,67,69,73] }
-  ];
-  // Melodic marimba hooks (index into chord.mel, or null for rhythmic breathing room).
-  const phrases = [
-    [0,null,2,4,null,3,2,1],
-    [2,null,3,2,0,null,1,null],
-    [0,2,3,4,null,3,2,1],
-    [3,null,2,1,2,null,0,null],
-    [4,null,3,2,null,1,2,3],
-    [2,null,4,3,2,null,1,0],
-    [0,1,2,4,null,3,2,4],
-    [3,2,1,2,0,null,1,null],
-    [2,null,3,4,null,2,3,1],
-    [4,null,3,2,1,null,2,0],
-    [0,2,3,null,4,3,2,1],
-    [3,null,4,3,2,1,0,null],
-    [2,3,4,null,3,2,1,2],
-    [4,null,3,2,0,1,3,2],
-    [0,2,4,null,3,2,1,3],
-    [4,3,2,1,2,null,0,null]
-  ];
-  const arpOrder = [0,2,3,4,2,3,1,4];
+  let context, compressor, master, music, fanfare;
+  let current, upcoming, active;
+  const buffers = new Map();
+
+  // Keep only the current and next decoded tracks in memory, including in-flight loads.
+  function load(name) {
+    if (buffers.has(name)) return buffers.get(name);
+    const pending = fetch('/assets/music/' + name + '.mp3')
+      .then(response => {
+        if (!response.ok) throw Error('Unavailable music');
+        return response.arrayBuffer();
+      })
+      .then(data => context.decodeAudioData(data))
+      .catch(() => {
+        if (buffers.get(name) === pending) buffers.delete(name);
+        return null; // Effects and gameplay stay available even on a failed download.
+      });
+    buffers.set(name, pending);
+    if (buffers.size > 2) buffers.delete(buffers.keys().next().value);
+    return pending;
+  }
+
+  function stopTrack(immediate = false) {
+    const previous = active;
+    active = null; // Invalidate any outstanding decode before it can start playback.
+    if (!previous?.source) return;
+    const now = context.currentTime;
+    const { source, volume } = previous;
+    volume.gain.cancelScheduledValues(now);
+    volume.gain.setTargetAtTime(0, now, .018);
+    source.stop(now + (immediate ? 0 : .09));
+  }
+
+  function secondsLeft(track) {
+    return (track.deadline - Date.now() - (window.gameClockOffset || 0)) / 1000;
+  }
+
+  async function startTrack(track) {
+    const buffer = await load(track.name);
+    if (active !== track) return;
+    if (!buffer) {
+      active = null;
+      return;
+    }
+    if (!enabled || document.hidden || context.state !== 'running') return stopTrack(true);
+    const left = track.deadline ? secondsLeft(track) : Infinity;
+    if (left <= 0) return stopTrack(true);
+
+    const now = context.currentTime;
+    const source = context.createBufferSource();
+    const volume = context.createGain();
+    source.buffer = buffer;
+    source.loop = true;
+    source.connect(volume).connect(music);
+    track.source = source;
+    track.volume = volume;
+    source.onended = () => {
+      source.disconnect();
+      volume.disconnect();
+      if (active === track) active = null;
+    };
+    // Recover the musical position on wake, late load or unmute. Ease down for urgent ticks.
+    const elapsed = track.deadline ? Math.max(0, track.seconds - left) : 0;
+    volume.gain.setValueAtTime(0, now);
+    volume.gain.setTargetAtTime(track.deadline ? .63 : .53, now, .05);
+    source.start(now, elapsed % buffer.duration);
+    if (track.deadline) {
+      volume.gain.setTargetAtTime(.39, now + Math.max(0, left - 10), .45);
+      volume.gain.setTargetAtTime(0, now + Math.max(0, left - .2), .04);
+      source.stop(now + left); // The timer still expires if the network drops.
+    }
+  }
+
+  function updateMusic() {
+    if (!enabled || document.hidden || context?.state !== 'running') return stopTrack(true);
+    if (active && active.cue !== current) stopTrack();
+    if (!active && current && (!current.deadline || secondsLeft(current) > 0)) {
+      const attempt = active = {...current, cue:current};
+      startTrack(attempt).catch(() => { if (active === attempt) stopTrack(true); });
+    }
+    if (upcoming) load(upcoming);
+  }
+
+  function sync(state, playing, complete = false) {
+    let name, deadline;
+    upcoming = null;
+    if (playing || state.phase === 'welcome') {
+      if (state.phase === 'round' && !complete) {
+        name = 'question-' + state.track;
+        deadline = state.deadline;
+      } else if (['welcome','tutorial','prize','end','review'].includes(state.phase)) {
+        name = 'theme';
+      }
+      if (state.preloadTrack) upcoming = 'question-' + state.preloadTrack;
+    }
+    if (name !== current?.name || deadline !== current?.deadline) {
+      current = name ? {name, deadline, seconds:state.seconds} : null;
+    }
+    updateMusic();
+  }
+
   function note(midi, when, duration, level, wave='sine', attack=.01, output=master, detune=0) {
     const oscillator = context.createOscillator();
     const envelope = context.createGain();
@@ -59,163 +117,6 @@ const gameSound = (() => {
     oscillator.start(when);
     oscillator.stop(when + duration + .02);
     oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
-  }
-  // Warm electric piano voice: sine body + delicate bell tine attack.
-  function rhodes(midi, when, duration, level) {
-    note(midi,when,duration,level,'sine',.014,synthBus,-2.5);
-    note(midi,when,duration*.9,level*.45,'sine',.014,synthBus,2.5);
-    note(midi+12,when,Math.min(.11,duration*.35),level*.22,'sine',.004,synthBus);
-  }
-  // Woody marimba/kalimba pluck with subtle stereo width and echo send.
-  function marimba(midi, when, duration, level, pan=0, echo=.22) {
-    const dest = pan < -0.05 && panLeft ? panLeft : pan > 0.05 && panRight ? panRight : synthBus;
-    note(midi,when,duration,level,'sine',.005,dest);
-    note(midi+12,when,Math.min(.09,duration*.35),level*.28,'triangle',.002,dest);
-    if (echo > 0 && delaySend) note(midi,when,duration*.7,level*echo,'sine',.006,delaySend);
-  }
-  // Tight, warm sub-bass without harsh buzz.
-  function subBass(midi, when, duration, level) {
-    note(midi,when,duration,level,'sine',.008,bassBus);
-    note(midi,when,duration*.75,level*.5,'triangle',.007,bassBus);
-  }
-  // Render crisp studio-style percussion samples once.
-  function makeDrums(){
-    function sample(duration,generate){
-      const buffer=context.createBuffer(1,Math.ceil(duration*context.sampleRate),context.sampleRate);
-      const data=buffer.getChannelData(0);
-      for(let i=0;i<data.length;i++)data[i]=generate(i/context.sampleRate);
-      return buffer;
-    }
-    let previous=0, prev2=0;
-    const crispNoise=()=>{
-      const next=Math.random()*2-1;
-      const hp=next-previous;
-      previous=next;
-      return hp*.48;
-    };
-    const softNoise=()=>{
-      const next=Math.random()*2-1;
-      prev2=prev2*.65+next*.35;
-      return (next-prev2)*.55;
-    };
-    return {
-      kick:sample(.26,t=>Math.sin(2*Math.PI*(48*t+2.6*(1-Math.exp(-55*t))))*Math.exp(-16*t)),
-      rim:sample(.11,t=>(.62*Math.sin(2*Math.PI*690*t)+.35*Math.sin(2*Math.PI*410*t)+.22*crispNoise())*Math.exp(-46*t)),
-      clap:sample(.16,t=>{
-        const burst=t<.018?Math.sin(Math.PI*t/.018):1;
-        return (.22*Math.sin(2*Math.PI*190*t)+.75*softNoise()*burst)*Math.exp(-24*t);
-      }),
-      hat:sample(.055,t=>crispNoise()*Math.exp(-75*t)),
-      shaker:sample(.048,t=>softNoise()*Math.sin(Math.PI*Math.min(1,t/.048))*Math.exp(-34*t))
-    };
-  }
-  function hit(sample,when,level,pan=0){
-    const source=context.createBufferSource(),gain=context.createGain();
-    source.buffer=sample;
-    gain.gain.value=level;
-    if (pan && context.createStereoPanner) {
-      const panner=context.createStereoPanner();
-      panner.pan.value=pan;
-      source.connect(gain).connect(panner).connect(music);
-      source.onended=()=>{source.disconnect();gain.disconnect();panner.disconnect();};
-    } else {
-      source.connect(gain).connect(music);
-      source.onended=()=>{source.disconnect();gain.disconnect();};
-    }
-    source.start(when);
-  }
-  function score() {
-    if (!enabled || document.hidden || context.state !== 'running') return;
-    if (nextBeat < context.currentTime) nextBeat = context.currentTime + .03;
-    while (nextBeat < context.currentTime + .16) {
-      const bar=Math.floor(beat/8);
-      const chord=chords[bar%chords.length];
-      const step = beat % 8;
-      const clock=document.querySelector('[data-clock]');
-      const stage=clock?.dataset.stage;
-      const playing=Boolean(clock && stage!=='next');
-      const warning=playing && stage==='warning';
-      const urgent=playing && stage==='urgent';
-      const phase=typeof state!=='undefined' ? state?.phase : '';
-      const activeLobby=phase==='welcome' || phase==='tutorial' || phase==='prize';
-      const when=nextBeat;
-      const offbeat=step%2===1;
-
-      // Smooth tonal openness from welcoming lobby warmth to high-focus round clarity.
-      const cutoff=urgent?4800:warning?4400:playing?3800:activeLobby?3100:2400;
-      musicFilter.frequency.setTargetAtTime(cutoff,when,.14);
-
-      // Lush Rhodes maj9/m9 chords: smooth sustain in lobby, crisp rhythmic pulse in rounds.
-      if (step===0) {
-        for(const pitch of chord.vo)rhodes(pitch,when,playing?.9:1.75,playing?.026:.024);
-      }
-      if (playing && (urgent||warning ? step%2===0 : [3,6].includes(step))) {
-        const len=urgent?.16:warning?.22:.32;
-        for(const pitch of chord.vo.slice(0,3))rhodes(pitch,when,len,urgent?.02:.023);
-      } else if (!playing && activeLobby && step===5 && bar%2===1) {
-        for(const pitch of chord.vo.slice(1))rhodes(pitch,when,.48,.017);
-      }
-
-      // Grounded, rhythmic sub-bassline.
-      if (urgent) {
-        const oct=step%2===1;
-        subBass(chord.bass+(oct?12:0),when,.18,oct?.065:.105);
-      } else {
-        const bassSteps=playing ? {
-          0:[0,.115,.46], 3:[12,.068,.24], 4:[7,.082,.3], 6:[0,.09,.3], 7:[bar%2?7:5,.065,.22]
-        } : {
-          0:[0,.095,.75], 3:[12,.052,.28], 6:[7,.062,.36]
-        };
-        const b=bassSteps[step];
-        if (b) subBass(chord.bass+b[0],when,b[2],b[1]);
-      }
-
-      // Delicate stereo arpeggio pulse in tutorial, rounds, and victory.
-      if (!urgent && (playing || phase==='tutorial' || phase==='prize')) {
-        const arpPitch=chord.mel[arpOrder[step]]+(playing && offbeat?12:0);
-        const pan=step%2?0.24:-0.24;
-        if (playing || offbeat) marimba(arpPitch,when+eighth*.5,.22,playing?.024:.018,pan,.28);
-      }
-
-      // Sophisticated marimba/mallet melody with call-and-response phrasing.
-      const melIdx=phrases[bar%phrases.length][step];
-      if (melIdx!==null && (!urgent || step%2===0)) {
-        const pitch=chord.mel[melIdx]+12;
-        const len=urgent?.2:offbeat?.32:.44;
-        const lvl=urgent?.058:playing?.054:.042;
-        const pan=(step%4-1.5)*.14;
-        marimba(pitch,when,len,lvl,pan,urgent?.08:.26);
-        // Subtle harmonic shimmer on phrase anchors.
-        if (step===0 && bar%2===0 && !urgent) {
-          marimba(chord.mel[Math.min(4,melIdx+2)]+12,when+eighth*.5,.26,.024,-pan,.32);
-        }
-      }
-
-      // Modern corporate-house percussion: tight kick, wooden rim, soft studio clap, silky shaker.
-      const kickHit=warning||urgent ? step%2===0 :
-        playing ? (step%2===0 || (step===5 && bar%2===1)) :
-        (step===0 || step===4 || (activeLobby && step===3 && bar%2===1));
-      if (kickHit) hit(drums.kick,when,urgent?.2:playing?.18:activeLobby?.125:.09);
-
-      if (step===2 || step===6) {
-        hit(drums.rim,when,playing?.072:.048,-0.12);
-        if (playing) hit(drums.clap,when,urgent?.052:warning?.072:.058,0.1);
-      }
-      if (!urgent) {
-        if (offbeat) {
-          hit(drums.hat,when+.008,playing?(warning?.056:.045):.028,0.18);
-        }
-        if (playing || activeLobby) {
-          hit(drums.shaker,when+eighth*.5,warning?.038:playing?.028:.018,-0.2);
-        }
-        if (playing && bar%4===3 && step===7) {
-          hit(drums.rim,when+eighth*.5,.055,0.15);
-          hit(drums.clap,when+eighth*.75,.048,-0.1);
-        }
-      }
-      nextBeat += eighth;
-      beat++;
-    }
   }
   async function unlock() {
     if (!enabled || document.hidden) return;
@@ -236,50 +137,10 @@ const gameSound = (() => {
         music=context.createGain();
         music.connect(compressor);
 
-        musicFilter=context.createBiquadFilter();
-        musicFilter.type='lowpass';
-        musicFilter.frequency.value=3200;
-        musicFilter.Q.value=.6;
-        synthBus=context.createGain();
-        synthBus.connect(musicFilter);
-        musicFilter.connect(music);
-        if (context.createStereoPanner) {
-          panLeft = context.createStereoPanner();
-          panLeft.pan.value = -0.24;
-          panLeft.connect(synthBus);
-          panRight = context.createStereoPanner();
-          panRight.pan.value = 0.24;
-          panRight.connect(synthBus);
-        }
-
-        const bassFilter=context.createBiquadFilter();
-        bassFilter.type='lowpass';
-        bassFilter.frequency.value=480;
-        bassFilter.Q.value=.7;
-        bassBus=context.createGain();
-        bassBus.connect(bassFilter);
-        bassFilter.connect(music);
-
-        // Dotted-eighth stereo-filtered delay for warm room depth on marimba plucks.
-        const delay=context.createDelay(1);
-        delay.delayTime.value=eighth*1.5;
-        const delayFilter=context.createBiquadFilter();
-        delayFilter.type='lowpass';
-        delayFilter.frequency.value=2100;
-        const feedback=context.createGain();
-        feedback.gain.value=.28;
-        delaySend=context.createGain();
-        delaySend.connect(delay);
-        delay.connect(delayFilter);
-        delayFilter.connect(music);
-        delayFilter.connect(feedback);
-        feedback.connect(delay);
-
-        drums=makeDrums();
-        nextBeat = context.currentTime + .03;
+        context.onstatechange = () => { updateMusic(); refresh(); };
       }
       if (context.state !== 'running') await context.resume();
-      if (!timer) { score(); timer = setInterval(score, 80); }
+      updateMusic();
     } catch { /* Controls and scoring remain usable without an audio device. */ }
     refresh();
   }
@@ -346,7 +207,7 @@ const gameSound = (() => {
     enabled = !(enabled && context?.state === 'running');
     localStorage.setItem(key,enabled?'on':'off');
     if (enabled) { await unlock(); play('button'); }
-    else { stopWin(); clearInterval(timer); timer = null; await context?.suspend(); }
+    else { stopWin(); stopTrack(true); await context?.suspend(); }
     refresh();
   }
   document.addEventListener('click', e => {
@@ -363,7 +224,7 @@ const gameSound = (() => {
     if (!e.target.closest('#audio-toggle')) unlock();
   },true);
   document.addEventListener('visibilitychange',()=>{
-    if (document.hidden) {stopWin(); context?.suspend();}
+    if (document.hidden) {stopWin(); stopTrack(true); context?.suspend();}
     else if (context && enabled) unlock();
   });
   function transition(prev, next) {
@@ -381,6 +242,6 @@ const gameSound = (() => {
   }
   if (enabled) unlock();
   document.addEventListener('keydown',e=>{if(!e.target.closest('#audio-toggle'))unlock();});
-  return { refresh, play, tick, transition, win, stopWin, button:'<button type="button" id="audio-toggle">♪ Sound</button>' };
+  return { sync, refresh, play, tick, transition, win, stopWin, button:'<button type="button" id="audio-toggle">♪ Sound</button>' };
 })();
 

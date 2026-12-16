@@ -84,5 +84,13 @@ On Windows, install dependencies once with `npm install`, then double-click **St
 The 30 incident images and 120 card illustrations are local JPG files in `assets/questions/`. An option's optional `art` value selects a tile from 0 through 19. The game uses a policy seal for additional items without artwork. The event logo, title art and both font families are bundled locally.
 
 
-The player board uses separate portrait and landscape tabletop artwork and a locally bundled glass shield. Music starts after the first interaction on the phone. Sound defaults on. If browser autoplay is blocked, click Full screen or the sound control once on the venue display. Phone pickups, drops, returns and scoring then produce venue cues. Each screen remembers its mute setting. Audio is synthesized locally and pauses when the page is hidden.
+The player board uses separate portrait and landscape tabletop artwork and a locally bundled glass shield.
+
+### Event audio
+
+Sound defaults on. If the browser blocks autoplay, click **Full screen** or the sound control once on the venue display. Each screen remembers its own mute setting. For venue speakers only, leave the display sound on and mute the phone. Phone pickups, drops, returns and scoring still produce venue cues. Audio pauses when the page is hidden.
+
+The orchestral theme plays on the home, tutorial, final and review screens. Each game shuffles six dramatic tracks independently of the questions. The seventh round reprises the first track. Both screens use the same round deadline to resume music after reconnecting. The music softens for the last ten seconds and stops for the answer reveal.
+
+All seven original instrumentals ship in `assets/music/`. They use instrument samples from [Versilian Studios Chamber Orchestra 2 Community Edition](https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e) (CC0). The game synthesizes the clock, card sounds and victory fanfare locally.
 

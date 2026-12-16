@@ -55,7 +55,7 @@ function answerReview(){
   }).join('');
   return `<main class="review-screen"><header><div><h1>Answer review · ${state.scorePercent}%</h1>
     <p>Open a question to see every reason and your picks.</p></div>
-    <time data-return-time></time><button id="skip">Skip review →</button></header>
+    <time data-return-time></time>${gameSound.button}<button id="skip">Skip review →</button></header>
     <section>${items}</section></main>`;
 }
 function instructions() {

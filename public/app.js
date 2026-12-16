@@ -90,6 +90,7 @@ function updatePlayerBoard(){
   const board=app.querySelector('.phone-game');
   if(!board)return;
   const {missId,correct,picks}=boardProgress();
+  gameSound.sync(state,owned,picks>=3);
   const count=correct.size;
   const finished=state.phase==='result';
   if(finished && state.review){
@@ -149,7 +150,9 @@ else if(state.phase==='round'||state.phase==='result') inner=`<div class="phone-
 else if(state.phase==='prize') inner=`<div class="phone-intro prize-phone winner">${victoryMessage()}${homeCountdown}</div>`;
 else inner=`<div class="phone-intro"><div class="eyebrow">GAME COMPLETE</div><h1>Well played, <em>${esc(state.name)}.</em></h1><p>You scored ${state.scorePercent}%. Thanks for playing!</p>${homeCountdown}</div>`;
 return `<div class="phone-header">${eventLogo}${state.phase==='welcome'?'':gameLogo('dark')}${gameSound.button}</div>${inner}`}
-function render(){document.body.className=isPlay?"controller":"venue"; if(!state.phase){app.textContent="Connecting…";return} app.innerHTML=isPlay?phone():display();gameSound.refresh();updateClock();
+function render(){document.body.className=isPlay?"controller":"venue"; if(!state.phase){app.textContent="Connecting…";return}
+gameSound.sync(state,!isPlay || owned);
+app.innerHTML=isPlay?phone():display();gameSound.refresh();updateClock();
 if(state.phase==='review'){
   document.querySelector('#skip')?.addEventListener('click',()=>socket.emit('skip',{token:isPlay?token:undefined,deadline:state.deadline}));
   return;

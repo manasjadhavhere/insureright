@@ -32,6 +32,24 @@ function setup(){
   return {g,play};
 }
 
+test('six different tracks play before a repeat, with the same track on both screens',()=>{
+  const {g,play}=setup();
+  const tracks=[];
+  for(let i=0;i<7;i++){
+    const {track}=view(g,'');
+    assert.equal(view(g,'',g.token).track,track);
+    assert.equal(view(JSON.parse(JSON.stringify(g)),'').track,track);
+    tracks.push(track);
+    play('choose',3000+2000*i,[0,1,2]);
+    assert.equal(view(g,'').track,undefined);
+    const next=view(g,'').preloadTrack;
+    play('next',4000+2000*i);
+    assert.equal(view(g,'').track,next);
+  }
+  assert.deepEqual(tracks.slice(0,6).sort(),[1,2,3,4,5,6]);
+  assert.notEqual(tracks[6],tracks[5]);
+});
+
 test('only the active controller gets the answer check, and duplicate or late picks cannot add points',()=>{
   const {g,play}=setup();
   const excluded=view(g,'',g.token).excludedId;

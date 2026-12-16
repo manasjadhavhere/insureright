@@ -173,6 +173,65 @@ test('wide controller art, legacy card data, and audio controls', async () => {
   } finally { await browser.close(); }
 });
 
+test('music decodes, follows the timer, and ignores stale loads and repeated updates',async()=>{
+  await ready(3401);
+  const browser=await chromium.launch({executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  try{
+    const page=await browser.newPage();
+    page.setDefaultTimeout(5000);
+    // Isolate the real audio engine and served MP3s from polling and the live game clock.
+    await page.route('**/music-test',r=>r.fulfill({contentType:'text/html',body:
+      '<button id="audio-toggle"></button><script>localStorage.setItem("insure-right-audio-venue","off")</script><script src="/audio.js"></script>'}));
+    await page.goto('http://127.0.0.1:3401/music-test');
+    await page.evaluate(()=>{
+      window.starts=[];
+      const start=AudioBufferSourceNode.prototype.start;
+      AudioBufferSourceNode.prototype.start=function(when,offset){
+        const record={offset,duration:this.buffer.duration,loop:this.loop,ended:false};
+        starts.push(record);
+        this.addEventListener('ended',()=>record.ended=true);
+        return start.call(this,when,offset);
+      };
+      gameSound.sync({phase:'welcome'},true);
+    });
+    const sound=page.locator('#audio-toggle');
+    await sound.click();
+    await page.waitForFunction(()=>starts.length===1);
+    for(let track=1;track<=6;track++){
+      await page.evaluate(track=>{
+        const round={phase:'round',track,seconds:60,deadline:Date.now()+55000};
+        gameSound.sync(round,true);
+        gameSound.sync({...round},true);
+      },track);
+      await page.waitForFunction(n=>starts.length===n+1 && starts[n-1].ended,track);
+      await page.evaluate(()=>gameSound.sync({phase:'result'},true));
+      await page.waitForFunction(n=>starts[n].ended,track);
+    }
+    const cues=await page.evaluate(()=>starts);
+    assert.equal(new Set(cues.map(c=>c.duration)).size,7);
+    assert.ok(cues.every(c=>c.loop && c.duration>20));
+    assert.ok(cues.slice(1).every(c=>c.offset>=5 && c.offset<10));
+
+    // A slow load spanning mute/unmute must produce only one source.
+    let release;
+    const gate=new Promise(resolve=>{release=resolve;});
+    await page.route('**/question-1.mp3',async r=>{await gate;await r.continue();});
+    const pending=page.waitForRequest('**/question-1.mp3');
+    await page.evaluate(()=>gameSound.sync({phase:'round',track:1,seconds:25,deadline:Date.now()+25000},true));
+    await pending;
+    await sound.click();
+    await page.locator('[aria-pressed="false"]').waitFor();
+    await sound.click();
+    await page.locator('[aria-pressed="true"]').waitFor();
+    release();
+    await page.waitForFunction(()=>starts.length>=8);
+    await page.evaluate(()=>gameSound.sync({phase:'round',track:1,seconds:25,deadline:Date.now()+500},true));
+    await page.waitForFunction(()=>starts.at(-1).ended && starts.length>=9);
+    assert.equal(await page.evaluate(()=>starts.length),9);
+    assert.ok(await page.evaluate(()=>starts.every(c=>c.ended)));
+  }finally{await browser.close();}
+});
+
 test('clock highlights and changes real tick sounds on both screens without replaying beats',async()=>{
   const {browser,display,phone}=await setup(3401);
   try{
