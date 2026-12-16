@@ -7,6 +7,20 @@ const localStore=require('./lib/local-store');
 const {update}=require('./lib/store');
 const questions=require('./api/questions');
 
+test('review deck has six moderate scenarios and unambiguous card labels',()=>{
+  const rows=require('./data/questions.json');
+  assert.equal(rows.filter(q=>q.moderate).length,6);
+  const first=rows.find(q=>q.id==='home-break-in');
+  assert.deepEqual(first.options.filter(o=>o.covered).map(o=>o.label).sort(),['Laptop','Phone','Tablet']);
+  for(const q of rows){
+    assert.ok(q.title && q.ask.endsWith('?'),q.id);
+    for(const card of q.options){
+      const matches=q.options.filter(o=>o.label.toLowerCase().includes(card.label.toLowerCase()));
+      assert.equal(matches.length,1,q.id+' / '+card.label);
+    }
+  }
+});
+
 test('the shared pool survives reopening, applies only to new deals and rejects stale or invalid saves',async t=>{
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ir-pool-'));
   const file=path.join(dir,'test.sqlite');

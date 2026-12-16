@@ -8,7 +8,7 @@ Open **/questions** on the event deployment. Anyone with the link can change the
 
 Choose at least seven questions and press **Save selection**. Each new player draws seven different questions from the saved list when they join. Changes leave the current player’s questions and scores untouched. If another editor has saved a newer list, reload before editing again. The selection persists in the existing Redis database on Vercel or in SQLite for a local venue.
 
-The numbered scenarios in the Word answer guide match the order on **/questions**.
+The [scenario review and answer key](Insure-Right-Scenarios-Updated.docx) follows the order on **/questions**. Six scenarios are marked Moderate. The A–D labels refer to the review layout. Players see the same cards in shuffled order.
 
 ## Event results
 

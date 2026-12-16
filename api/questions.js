@@ -11,8 +11,8 @@ module.exports=async (req,res)=>{
     const raw=await store.readSelection();
     const current=raw ? JSON.parse(raw) : {revision:null,ids:null};
     if(req.method==='GET'){
-      const questions=rows.map(({id,title,image,question,ask,policy,options})=>({
-        id,title,image,question,ask,policy,cards:options.map(o=>o.label)
+      const questions=rows.map(({id,title,image,question,ask,policy,options,moderate})=>({
+        id,title,image,question,ask,policy,moderate,cards:options.map(o=>o.label)
       }));
       return res.json({questions,minimum:initialMode,revision:current.revision,
         ids:eligible(rows,current.ids).map(q=>q.id)});

@@ -31,13 +31,20 @@ function row(q,i){
   box.value=q.id;
   box.checked=saved.has(q.id);
   const title=element('span',q.title);
-  title.prepend(element('small','Question '+String(i+1).padStart(2,'0')));
+  title.prepend(element('small','Question '+String(i+1).padStart(2,'0')+(q.moderate?' · Moderate':'')));
   label.append(image,title,box);
   const details=document.createElement('details'), body=document.createElement('div');
   const policy=element('p',q.policy);
   policy.className='policy';
   policy.prepend(element('b','Policy · '));
-  body.append(element('b',q.ask),element('p',q.question),policy,element('p',q.cards.join('  ·  ')));
+  const cards=element('div','');
+  cards.className='choices';
+  q.cards.forEach((card,index)=>{
+    const choice=element('span',card);
+    choice.prepend(element('b','ABCD'[index]+'  '));
+    cards.append(choice);
+  });
+  body.append(element('p',q.question),policy,element('b',q.ask),cards);
   details.append(element('summary','Scenario, policy and cards'),body);
   item.append(label,details);
   return item;

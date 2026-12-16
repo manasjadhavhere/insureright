@@ -27,7 +27,10 @@ label span{flex:1}
 small{display:block;color:#40608b;font:14px Barlow,Arial,sans-serif;margin-bottom:4px}
 input[type=checkbox]{width:24px;height:24px;accent-color:#0758ae;flex:none;margin:0}
 summary{font-size:15px;color:#175589;padding:0 12px 12px 119px}
-details div{padding:14px 18px;border-top:1px solid #d9e4f1}
+details>div{padding:14px 18px;border-top:1px solid #d9e4f1}
+.choices{display:grid;grid-template-columns:1fr 1fr;background:#ccdaea;gap:1px;padding:1px;margin-top:9px}
+.choices span{background:#f2f7fc;padding:9px;overflow-wrap:anywhere}
+.choices b{color:#175589;margin-right:5px}
 .policy{background:#fff2c6;padding:10px;border-left:4px solid #ff751b;margin:12px 0}
 footer{background:white;box-shadow:0 -4px 16px #14376212;padding:16px 0 max(16px,env(safe-area-inset-bottom))}
 footer .wrap>div{flex:1}
