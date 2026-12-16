@@ -10,12 +10,13 @@ function io(){
     if(signature===last)return;
     clearTimeout(homeTimer);
     last=signature;
-    if(s.phase==='end' || s.phase==='prize'){
+    if(['end','prize','review'].includes(s.phase)){
+      const homeAt=s.returnAt??s.deadline;
       // Return on the server's deadline even if the next poll is slow or offline.
       homeTimer=setTimeout(()=>{
-        expiredDeadline=s.deadline;
+        expiredDeadline=homeAt;
         publish({phase:'welcome',mode:s.total});
-      },Math.max(0,s.deadline-now));
+      },Math.max(0,homeAt-now));
     }
     fire('state',s);
   }
@@ -38,7 +39,7 @@ function io(){
     const data=await response.json();
     if(signal?.aborted)return;
     // An in-flight reply from the previous game must not reopen the result.
-    if(expiredDeadline && data.state.deadline===expiredDeadline)return;
+    if(expiredDeadline && (data.state.returnAt??data.state.deadline)===expiredDeadline)return;
     expiredDeadline=null;
     window.gameClockOffset=data.now-Date.now();
     window.gameNeedsPin=data.pinRequired;
@@ -50,7 +51,7 @@ function io(){
     delete s.cues;
     if(data.reply)fire(...data.reply);
     publish(s,data.now);
-    delay=s.phase==='welcome'?800:320;
+    delay=['welcome','review'].includes(s.phase)?800:320;
     document.getElementById('connection-error')?.remove();
   }
   function showConnectionError(error){
@@ -102,7 +103,7 @@ function io(){
   setTimeout(poll,0);
   return {on:(event,fn)=>handlers.set(event,fn),emit(event,value){
     const cmd={event,...(typeof value==='object'?value:{token:value}),round:state.round};
-    if(event==='reset' && window.gameNeedsPin){cmd.pin=prompt('Operator PIN');if(!cmd.pin)return;}
+    if((event==='reset'||(event==='skip'&&!isPlay)) && window.gameNeedsPin){cmd.pin=prompt('Operator PIN');if(!cmd.pin)return;}
     if(event==='cue'){
       post(cmd, AbortSignal.timeout?.(4000)).then(r=>r.body?.cancel()).catch(()=>{});
       return;
@@ -113,7 +114,7 @@ function io(){
 // Keep beat position across board renders. Network clock corrections must never replay a tick.
 let clockDeadline, lastBeat;
 function updateClock(){
-  if(state.phase==='end' || state.phase==='prize'){
+  if(['end','prize','review'].includes(state.phase)){
     const countdown=document.querySelector('[data-return-time]');
     const seconds=Math.max(1,Math.ceil((state.deadline-Date.now()-(window.gameClockOffset||0))/1000));
     if(countdown && countdown.textContent!==seconds+'s')countdown.textContent=seconds+'s';

@@ -45,7 +45,7 @@ test('only the active controller gets the answer check, and duplicate or late pi
   play('choose',4000,correct);
   play('choose',4100,correct);
   assert.equal(g.score,10);
-  assert.equal(view(g,'').scorePercent,20);
+  assert.equal(view(g,'').scorePercent,14);
   assert.equal(view(g,'',g.token).excludedId,undefined);
   play('next',5000);
   const wrong=g.questions[1].options.findIndex(o=>!o.covered);
@@ -63,15 +63,35 @@ test('only the active controller gets the answer check, and duplicate or late pi
   assert.equal(g.phase,'result');
   assert.equal(g.roundPoints,6);
   assert.equal(g.score,16);
-  assert.equal(view(g,'').scorePercent,32);
+  assert.equal(view(g,'').scorePercent,23);
   play('next',5500);
   assert.equal(g.missId,null);
 });
 
-test('the five timers expire in sequence and late drops cannot enter a new round',()=>{
+test('easy openers, distinct rounds, private answers and review skip tied to the current game',()=>{
+  const {g,play}=setup();
+  assert.ok(g.questions.slice(0,2).every(q=>q.easy));
+  assert.equal(new Set(g.questions.map(q=>q.id)).size,7);
+  assert.equal(view(g,'').answers,undefined);
+  for(let i=0;i<7;i++){
+    play('choose',3000+i*1000,[0,1,2]);
+    play('next',3100+i*1000);
+  }
+  play('state',15100);
+  assert.equal(g.phase,'review');
+  const review=view(g,'').answers;
+  assert.equal(review.reduce((sum,r)=>sum+r.points,0),g.score);
+  assert.ok(review.every(r=>r.picks.length===3));
+  const skip={event:'skip',deadline:g.deadline};
+  assert.equal(action(g,skip,15500).g,g);
+  assert.equal(action(g,{...skip,deadline:1,token:g.token},15500).g,g);
+  assert.equal(action(g,{...skip,operator:true},15500).g,null);
+});
+
+test('the seven timers expire in sequence and late drops cannot enter a new round',()=>{
   const {g,play}=setup();
   let start=2000;
-  for(const [i,duration] of [60,50,45,30,25].entries()){
+  for(const [i,duration] of [60,50,45,40,35,30,25].entries()){
     assert.equal(g.index,i);
     assert.equal(view(g,'').seconds,duration);
     assert.equal(g.deadline,start+duration*1000);
@@ -86,10 +106,13 @@ test('the five timers expire in sequence and late drops cannot enter a new round
   }
   assert.equal(g.phase,'end');
   assert.equal(g.score,0);
-  assert.equal(g.deadline,start+15000);
+  assert.equal(g.deadline,start+6000);
   assert.equal(play('finish',start+1000).g.phase,'end');
-  assert.equal(play('state',start+14999).g.phase,'end');
-  assert.equal(play('state',start+15000).g,null);
+  assert.equal(play('state',start+5999).g.phase,'end');
+  assert.equal(play('state',start+6000).g.phase,'review');
+  assert.equal(view(g,'').answers.length,7);
+  assert.equal(play('state',start+65999).g.phase,'review');
+  assert.equal(play('state',start+66000).g,null);
 });
 
 test('timeouts award partial points once, including across gaps between polls',()=>{
@@ -104,18 +127,18 @@ test('timeouts award partial points once, including across gaps between polls',(
     assert.equal(g.phase,'result');
     play('state',end+2800);
   }
-  const lastTimeout=g.deadline+2800+30000+2800+25000;
+  const lastTimeout=g.deadline+2800+40000+2800+35000+2800+30000+2800+25000;
   play('state',lastTimeout+2800);
   assert.equal(g.phase,'end');
   assert.equal(g.score,9);
-  assert.equal(view(g,'').scorePercent,18);
+  assert.equal(view(g,'').scorePercent,13);
   assert.equal(play('state',400000).g,null);
 });
 
 test('the last 10-point result is shown before the automatic 100% hamper win',()=>{
   const {g,play}=setup();
   let now=2000;
-  for(let i=0;i<5;i++){
+  for(let i=0;i<7;i++){
     const ids=[0,1,2,3].filter(id=>g.questions[g.index].options[id].covered);
     play('choose',now+1000,ids);
     assert.equal(g.phase,'result');
@@ -126,9 +149,9 @@ test('the last 10-point result is shown before the automatic 100% hamper win',()
   assert.equal(g.phase,'prize');
   assert.equal(view(g,'').scorePercent,100);
   assert.equal(view(g,'').prize,'Gift hamper');
-  assert.equal(g.deadline,now+15000);
-  assert.equal(play('resume',now+14999).g.deadline,now+15000);
-  const next=action(g,{event:'join',name:'Next player'},now+15000);
+  assert.equal(g.deadline,now+6000);
+  assert.equal(play('resume',now+5999).g.deadline,now+6000);
+  const next=action(g,{event:'join',name:'Next player'},now+66000);
   assert.equal(next.g.phase,'tutorial');
   assert.equal(next.g.score,0);
   assert.notEqual(next.g.token,g.token);

@@ -1,0 +1,68 @@
+.venue #app:has(>.tutorial-room){
+  background-image:linear-gradient(90deg,transparent 22%,#031732eb 48%,#041834f5),url('/assets/brand/tutorial-desk.jpg');
+}
+.venue .tutorial-room{gap:1.6vh;overflow-wrap:anywhere}
+.tutorial-room ol{font-size:min(1.65vw,3.1vh);line-height:1.26;margin:0}
+.tutorial-room strong,.tutorial-room li::marker{color:#ffd066}
+.tutorial-room h1{font-size:min(5vw,9vh)}
+.coach{padding:14px;font-size:clamp(15px,2.4vh,18px)}
+.coach h1{font-size:min(8vw,5vh);margin:6px}
+.coach h1 br{display:none}
+.coach h1 em:before{content:' '}
+.coach ol{margin:5px 0}
+.coach li{margin-bottom:.35em}
+.coach li::marker,.coach strong{color:#923b00}
+.drag-demo{height:14vh;width:min(100%,44vh);position:relative;align-self:center;margin:0 auto;display:flex;align-items:center;justify-content:center}
+.coach .drag-demo{height:clamp(70px,13vh,110px);margin-bottom:12px}
+.drag-demo .shield{position:absolute;right:0;height:100%;width:auto;aspect-ratio:1}
+.drag-demo .harbour-shield .crest-count{white-space:nowrap;font-size:clamp(14px,2.4vh,28px)}
+.trail{color:#ffb74d;font:800 3vh var(--display);letter-spacing:.12em}
+.coach .trail{color:#a94900}
+.demo-card{position:absolute;left:2%;z-index:2;height:86%;aspect-ratio:.72;padding:1%;display:grid;align-items:center;border-radius:10%;background:#fff0cb;border:2px solid #cf8931;box-shadow:0 4px 8px #0004;animation:dragLesson 3s infinite}
+.demo-card img{width:100%;mix-blend-mode:multiply}
+.demo-card svg{position:absolute;width:65%;left:55%;top:56%;fill:white;stroke:#072850;stroke-width:2}
+@keyframes dragLesson{
+  0%,18%{transform:rotate(-6deg);opacity:1}
+  55%{transform:translateX(310%) rotate(5deg);opacity:1}
+  66%,92%{transform:translateX(305%) scale(.1);opacity:0}
+  93%{transform:none;opacity:0}
+}
+@media(prefers-reduced-motion:reduce){.demo-card{animation:none}}
+.arena .vignette{background:linear-gradient(0deg,#020f23 0%,#031834eb 23%,transparent 57%,transparent 76%,#03152ebd)}
+.brief{bottom:3vh;padding:1.6vh 1.4vw;background:#03162eed;border-radius:14px;border:1px solid #93bcde66;text-shadow:none}
+.brief .ask{display:block;color:#ffe498;letter-spacing:.06em;text-transform:uppercase;font:800 max(14px,1.18vw) var(--display);margin-bottom:.45em}
+.brief h1{font-size:min(2.45vw,4.45vh);line-height:1.09;max-width:none}
+.policy,.phone-policy{background:#fff1bc;color:#081f3d;border:0;border-left:5px solid #ff8c29;border-radius:7px}
+.policy{padding:.8vh 1vw;margin-top:1.25vh}
+.policy small,.phone-policy b{display:block;color:#913400;letter-spacing:.08em}
+.policy small{font-size:max(14px,1.1vw)}
+.policy p{line-height:1.15}
+.phone-policy b{font-size:12px}
+.outcome.bad{bottom:auto;top:21vh}
+.cover{background:#03162eda;padding:1.2vw;border-radius:14px}
+.review-screen{height:100dvh;color:white;background:linear-gradient(135deg,#0e3863,#021631);padding:2vh 3vw;display:flex;flex-direction:column;gap:2vh}
+.review-screen header{display:flex;align-items:center;gap:2vw}
+.review-screen h1{font-size:min(4.5vh,4vw);line-height:1.1}
+.review-screen header p{font-size:clamp(14px,1.8vh,22px);color:#c4def7}
+.review-screen time{margin-left:auto;font:800 1.3em var(--display);color:#ffdf91}
+#skip{background:#ffad55;color:#08203e;border:0;border-radius:8px;padding:12px 18px;font:800 18px var(--display);cursor:pointer}
+.review-screen section{overflow:auto;flex:1;display:flex;flex-direction:column;gap:.75vh}
+.recap{border:1px solid #366083;border-radius:9px;background:#0b2a4d;flex:1;display:grid;align-content:center}
+.recap summary{cursor:pointer;display:grid;align-items:center;grid-template-columns:3% 36% 20% 30% 5%;gap:1.5%;font-size:clamp(14px,min(1.21vw,2.1vh),28px);line-height:1.18;padding:.75vh 1vw}
+.recap summary::-webkit-details-marker{display:none}
+.recap b{display:block;color:#89ffd0}
+.reason b,.num{color:#ffcd85}
+.num,.earned{font:800 1.26em var(--display)}
+.reason-list{padding:1em 3vw;background:#f1f6fc;color:#092748}
+.reason-list b{display:inline;color:#113e69}
+.reason-list p{margin:.4em 0}
+@media(max-width:900px),(orientation:portrait){
+  .review-screen header{flex-wrap:wrap}
+  .review-screen header div{width:100%}
+  .review-screen h1{font-size:28px}
+  .review-screen time{margin:0 auto 0 0}
+  .recap summary{grid-template-columns:26px 1fr 44px;gap:8px;font-size:16px;padding:12px}
+  .solution,.reason{grid-column:2/-1}
+  .earned{grid-row:1;grid-column:3}
+  .reason-list{font-size:16px}
+}

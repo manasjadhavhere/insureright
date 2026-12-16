@@ -4,7 +4,7 @@ function gameLogo(surface){
   return `<img class="game-logo" src="${src}" width="2172" height="724" alt="Insure Right">`;
 }
 const pad = n => String(n).padStart(2, '0');
-const homeCountdown = '<div class="home-countdown">Returning home in <time data-return-time></time></div>';
+const homeCountdown = '<div class="home-countdown">Answer review in <time data-return-time></time></div>';
 
 function welcome(){
   return `<main class="welcome">
@@ -31,25 +31,53 @@ function welcome(){
 }
 
 const shield = harbourShield;
+function dragDemo(){
+  return `<div class="drag-demo" aria-hidden="true">
+    <div class="demo-card"><img src="/assets/questions/home-break-in-a.jpg" alt="">
+      <svg viewBox="0 0 36 42"><path d="M11 21V5a3 3 0 0 1 6 0v12-4a3 3 0 0 1 6 0v5-2a3 3 0 0 1 6 0v4a3 3 0 0 1 6 0v9l-4 11H14L2 24q-2-6 4-5l5 4Z"/></svg>
+    </div><div class="trail">······➜</div>${shield(1)}
+  </div>`;
+}
+function answerReview(){
+  const items=state.answers.map((q,i)=>{
+    const correct=q.options.filter(o=>o.covered).map(o=>esc(o.label)).join(' · ');
+    const excluded=q.options.find(o=>!o.covered);
+    return `<details class="recap">
+      <summary><span class="num">${pad(i+1)}</span>
+        <span>${esc(q.question)}</span>
+        <span class="solution"><b>Covered</b> ${correct}</span>
+        <span class="reason"><b>Outside cover · ${esc(excluded.label)}</b> ${esc(excluded.explanation)}</span>
+        <span class="earned">${q.points??'–'}/10</span>
+      </summary>
+      <div class="reason-list"><strong>${esc(q.policy)}</strong>
+        ${q.options.map((o,j)=>`<p>${o.covered?'✓':'×'} <b>${esc(o.label)}</b>${q.picks?.includes(j)?' (picked)':''} — ${esc(o.explanation)}</p>`).join('')}
+      </div></details>`;
+  }).join('');
+  return `<main class="review-screen"><header><div><h1>Answer review · ${state.scorePercent}%</h1>
+    <p>Open a question to see every reason and your picks.</p></div>
+    <time data-return-time></time><button id="skip">Skip review →</button></header>
+    <section>${items}</section></main>`;
+}
 function instructions() {
-  return `<ol><li>Read the incident and policy on the big screen.</li><li>Pick three cards before time runs out. Every pick counts, even a wrong one.</li><li>One, two or three correct picks earn 3, 6 or 10 points. Score 100% to win the gift hamper.</li></ol>`;
+  return `<ol><li>Read the incident and the highlighted <strong>policy</strong>.</li><li>Drag three covered cards into the shield before time runs out.</li><li>One, two or three correct picks earn 3, 6 or 10 points. Get every pick right to win.</li></ol>${dragDemo()}`;
 }
 function roundPopup(){
   if(state.roundPoints!==10)return `<div class="outcome bad">${esc(state.message)}</div>`;
   return `<div class="round-popup" role="status"><span>100% covered</span><strong>${esc(state.message)}</strong></div>`;
 }
 function display() {
+  if(state.phase==='review')return answerReview();
   let view = '';
   if (state.phase === 'welcome') {
     view = welcome();
   } else if (state.phase === 'tutorial') {
-    view = `<main class="lobby tutorial-room">${gameLogo('dark')}<div class="eyebrow">WELCOME, ${esc(state.name.toUpperCase())}</div><h1>How to play</h1>${instructions()}<div class="tutorial-demo"><span>◆</span>${shield(1)}</div><p>Tap “Let’s play” on your phone.</p></main>`;
+    view = `<main class="lobby tutorial-room">${gameLogo('dark')}<div class="eyebrow">WELCOME, ${esc(state.name.toUpperCase())}</div><h1>How to play</h1>${instructions()}<p>Tap “Let’s play” on your phone.</p></main>`;
   } else if (state.phase === 'round' || state.phase === 'result') {
     const q = state.question;
     view = `<main class="arena"><img class="scene" src="${esc(q.image)}" alt="${esc(q.imageDescription)}"><div class="vignette"></div>
     <div class="hud player">${gameLogo('dark')}<div><small>Player</small><b>${esc(state.name)}</b></div></div>
     <div class="hud score"><time data-clock></time><small>Round ${pad(state.round)} / ${pad(state.total)}</small><b>Score ${state.scorePercent}%</b></div>
-    <section class="brief"><h1>${esc(q.question)}</h1><div class="policy"><small>${state.review?'Outside cover · '+esc(state.review.label):'Policy covers'}</small><p>${esc(state.review?.reason ?? q.policy)}</p></div></section>
+    <section class="brief"><span class="ask">Which three are covered?</span><h1>${esc(q.question)}</h1><div class="policy"><small>${state.review?'Outside cover · '+esc(state.review.label):'Read this · Policy covers'}</small><p>${esc(state.review?.reason ?? q.policy)}</p></div></section>
     <aside class="cover">${shield(state.accepted.length)}<b>${state.accepted.length+Number(state.missId!=null)}/3 cards played</b><div class="accepted">${state.accepted.map(i=>`<span>✓ ${esc(q.options[i].label)}</span>`).join('')}${state.missId!=null?`<span class="excluded">× ${esc(q.options[state.missId].label)}</span>`:''}</div></aside>
     ${state.phase==='result'?roundPopup():''}</main>`;
   } else if (state.phase === 'prize') {

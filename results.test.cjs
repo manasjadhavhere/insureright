@@ -25,18 +25,18 @@ test('one win survives duplicate submissions, a reset, midnight IST and reopenin
   let store=localStore(file);
   t.after(()=>{store.close();fs.rmSync(dir,{recursive:true,force:true});});
   const send=booth(store),g=await begin(send);
-  for(let i=0;i<5;i++){
+  for(let i=0;i<7;i++){
     const cmd=picks(g,i);
     await Promise.all([send(cmd,i*4000),send(cmd,i*4000)]);
-    if(i<4)await send({event:'next',round:i+1,token:g.token},i*4000+3000);
+    if(i<6)await send({event:'next',round:i+1,token:g.token},i*4000+3000);
   }
-  await send({event:'reset',operator:true},16100);
+  await send({event:'reset',operator:true},24100);
   store.close();
   store=localStore(file);
   const [row]=store.list('2026-12-15');
   assert.equal(store.list('2026-12-15').length,1);
   assert.equal(row.name,'Sam');
-  assert.equal(row.score,50);
+  assert.equal(row.score,70);
   assert.equal(row.percent,100);
   assert.equal(row.winner,true);
   assert.equal(row.status,'completed');
@@ -54,7 +54,7 @@ test('a long offline gap settles timeouts, including when the next request is an
   await begin(send,'Sam',400000);
   const [first]=store.list('2026-12-15');
   assert.equal(first.score,6);
-  assert.equal(first.percent,12);
+  assert.equal(first.percent,9);
   assert.equal(first.status,'completed');
   assert.equal(first.winner,false);
   assert.equal(store.list('2026-12-16')[0].status,'playing');

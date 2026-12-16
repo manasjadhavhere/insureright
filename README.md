@@ -17,7 +17,7 @@ On Vercel, the game and results API share the same configured Redis store. Resul
 3. Set **OPERATOR_PIN** to a private staff PIN for hosted resets. Optionally set **GAME_KEY** to a unique identifier if multiple booths or projects share the database. Default preview keys are isolated from production. Leave **PUBLIC_URL** unset to generate the QR for the deployment being visited.
 4. Deploy or redeploy after setting variables. Open the production domain at **/display**, enable fullscreen, and scan the QR from a separate phone. Both devices need internet access. Check that the timer agrees, a drop plays through the display speakers, and a timeout deals the next round.
 
-Hosted sessions use atomic Redis updates. Both browsers poll the same game endpoint. Questions 1–5 allow 60, 50, 45, 30 and 25 seconds respectively. In seven-question mode, the final two questions also allow 25 seconds. Each round ends with three distinct picks or a timeout. The result stays visible for 3.5 seconds after three picks and 2.8 seconds after a timeout. The next question starts automatically. The player can also advance from the result screen.
+Hosted sessions use atomic Redis updates. Both browsers poll the same game endpoint. The seven rounds allow 60, 50, 45, 40, 35, 30 and 25 seconds. The first two come from the easier scenarios. Each round ends with three distinct picks or a timeout. The result stays visible for 3.5 seconds after three picks and 2.8 seconds after a timeout. The next question starts automatically. The player can also advance from the result screen.
 
 The instructions screen releases the booth two minutes after joining if the player has not started. Once play begins, only the round and result timers apply. If a join response is lost, keep the same phone tab open so it can recover the session on its next successful poll.
 
@@ -41,7 +41,7 @@ npm start
 
 Use the laptop's actual Wi-Fi IPv4 address in place of the example. For a hosted deployment, set `PUBLIC_URL` to its public HTTPS origin. Set `PORT` if needed. The QR encodes `PUBLIC_URL/play`. To change an environment variable, stop and restart the server.
 
-During play, the operator can reset the game from the venue screen after confirmation. Both the gift hamper and final score screens return home automatically after 15 seconds. Refreshing either screen keeps the original deadline. The display returns to the QR code and the phone returns to the name entry form. The game is a fictional educational demonstration.
+During play, the operator can reset the game from the venue screen after confirmation. The final score or gift hamper appears for six seconds, followed by a 60-second answer review. Open any question for individual explanations. Skip review returns both screens home early. Refreshing either screen keeps the original deadline. The display returns to the QR code and the phone returns to the name entry form. The game is a fictional educational demonstration.
 
 ## Edit the questions
 
@@ -73,7 +73,7 @@ For question seven, save `assets/questions/question-seven.svg`, copy the new obj
 
 ## Test
 
-The active phone receives the current round’s excluded card ID so it can show green or red on release. A player with browser developer tools could inspect that ID. The server checks every drop against its own question bank and deadline. A wrong card uses one pick and flashes red. Correct cards stay in the shield. Zero, one, two and three correct cards earn 0, 3, 6 and 10 points respectively, including when time runs out. The shield shows the current coverage rounded to 0%, 33%, 67% or 100%. A full shield triggers the 10-point popup. The scoreboard shows total points as a percentage of 50 in a five-question game or 70 in a seven-question game.
+The active phone receives the current round’s excluded card ID so it can show green or red on release. A player with browser developer tools could inspect that ID. The server checks every drop against its own question bank and deadline. A wrong card uses one pick and flashes red. Correct cards stay in the shield. Zero, one, two and three correct cards earn 0, 3, 6 and 10 points respectively, including when time runs out. The shield shows the current coverage rounded to 0%, 33%, 67% or 100%. A full shield triggers the 10-point popup. The scoreboard shows total points as a percentage of 70 across seven rounds.
 
 Run `npm test` for the automated two-browser game checks. The tests use installed Chrome, start temporary local servers, and create and remove a temporary seven-question bank. Check the QR, touch interactions, screen readability, Wi-Fi, firewall and projector with the actual phone and venue hardware before the event.
 
@@ -81,7 +81,7 @@ Run `npm test` for the automated two-browser game checks. The tests use installe
 
 On Windows, install dependencies once with `npm install`, then double-click **Start Venue.cmd**. It opens the venue screen in Edge kiosk mode and starts the game server if needed. Close the kiosk with Alt+F4. For a standard browser tab, run `npm start`, open /display and click **Full screen** once on the laptop. A remote phone cannot grant fullscreen permission to a laptop browser.
 
-The five generated incident images are local JPG files in `assets/questions/`. The twenty card faces are arranged left to right, top to bottom in `assets/brand/illustrated-deck.jpg`. An option's optional `art` value selects a tile from 0 through 19. The game uses a policy seal for additional items without artwork. The event logo, title art and both font families are bundled locally.
+The 30 incident images and 120 card illustrations are local JPG files in `assets/questions/`. An option's optional `art` value selects a tile from 0 through 19. The game uses a policy seal for additional items without artwork. The event logo, title art and both font families are bundled locally.
 
 
 The player board uses separate portrait and landscape tabletop artwork and a locally bundled glass shield. Music starts after the first interaction on the phone. Sound defaults on. If browser autoplay is blocked, click Full screen or the sound control once on the venue display. Phone pickups, drops, returns and scoring then produce venue cues. Each screen remembers its mute setting. Audio is synthesized locally and pauses when the page is hidden.

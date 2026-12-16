@@ -3,8 +3,8 @@
     "id": "home-break-in",
     "image": "/assets/questions/home-break-in.jpg",
     "imageDescription": "A break-in at a home office",
-    "question": "Thieves raid a home office. A designer uses a laptop and camera for clients, a phone for work and family, and a tablet only for films at home. What’s covered?",
-    "policy": "Devices used for work qualify even if they also have personal uses.",
+    "question": "A thief takes the work laptop and camera, a phone used for work and home, and a tablet used only for films.",
+    "policy": "Work devices are covered, even if also used at home.",
     "options": [
       {
         "label": "Phone",
@@ -27,17 +27,18 @@
       {
         "label": "Tablet",
         "covered": false,
-        "explanation": "The tablet is used only for films and has no business use.",
+        "explanation": "The family tablet was used only for personal tasks.",
         "art": "/assets/questions/home-break-in-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "flooded-flat",
     "image": "/assets/questions/flooded-flat.jpg",
     "imageDescription": "Flood damage in a serviced flat",
-    "question": "A serviced flat floods. The window bench is built into the wall. The bookcase, table and wardrobe stand on their own. Which pieces are covered?",
-    "policy": "Cover includes furniture that can be removed without altering the flat.",
+    "question": "A flat floods. Only the window bench is built into the wall.",
+    "policy": "Cover includes furniture you can move without changing the flat.",
     "options": [
       {
         "label": "Bookcase",
@@ -63,14 +64,15 @@
         "explanation": "The wardrobe rolls out without altering the flat.",
         "art": "/assets/questions/flooded-flat-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "bedroom-rain",
     "image": "/assets/questions/bedroom-rain.jpg",
     "imageDescription": "Storm damage in a hotel room",
-    "question": "A storm tears open a hotel roof. Rain soaks the bed and rug and splashes onto a lamp. It reaches a desk through a window left open. What’s covered?",
-    "policy": "Rain must enter through an opening made by the storm.",
+    "question": "Rain hits the desk through an open window. It soaks the rest through a hole the storm made.",
+    "policy": "Rain must enter through a gap caused by the storm.",
     "options": [
       {
         "label": "Bed",
@@ -102,7 +104,7 @@
     "id": "moving-day",
     "image": "/assets/questions/moving-day.jpg",
     "imageDescription": "A restaurant changes premises",
-    "question": "A restaurant packs cups and jars. Movers repack the jars and pack the bowls and plates. Everything breaks in transit. What’s covered?",
+    "question": "A restaurant packs cups and jars. Movers repack the jars and pack the rest. Everything breaks.",
     "policy": "Breakage is covered if the movers did the final packing.",
     "options": [
       {
@@ -135,8 +137,8 @@
     "id": "kitchen-smoke",
     "image": "/assets/questions/kitchen-smoke.jpg",
     "imageDescription": "Smoke damage in a catering kitchen",
-    "question": "A kitchen fire leaves smoke stains on cupboards and walls. The walls need new paint. The ceiling smells of smoke. Clean tiles no longer match. Which jobs qualify?",
-    "policy": "Cover pays to remove smoke odours and repair smoke damage.",
+    "question": "Smoke stains the cupboards and walls. The ceiling smells of smoke. Only the tiles are clean.",
+    "policy": "Cover pays to remove smoke stains and smells.",
     "options": [
       {
         "label": "Clean cupboards",
@@ -145,15 +147,15 @@
         "art": "/assets/questions/kitchen-smoke-a.jpg"
       },
       {
-        "label": "Repaint walls",
+        "label": "Paint walls",
         "covered": true,
-        "explanation": "Repainting is needed to restore the stained walls.",
+        "explanation": "The walls need repainting to cover the smoke stains.",
         "art": "/assets/questions/kitchen-smoke-b.jpg"
       },
       {
         "label": "Replace tiles",
         "covered": false,
-        "explanation": "The tiles are undamaged. A colour mismatch alone does not qualify.",
+        "explanation": "The tiles are clean and have no smoke damage.",
         "art": "/assets/questions/kitchen-smoke-c.jpg"
       },
       {
@@ -162,14 +164,15 @@
         "explanation": "Removing the ceiling’s smoke smell qualifies even without a visible stain.",
         "art": "/assets/questions/kitchen-smoke-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "print-shop",
     "image": "/assets/questions/print-shop.jpg",
     "imageDescription": "A burst pipe at a print shop",
-    "question": "A burst pipe soaks a print shop. The shop owns the paper and ink, leases the printer and borrows a cutter for a rush order. What can it claim for?",
-    "policy": "Water damage is covered for items the shop owns or leases.",
+    "question": "A leak ruins a print shop’s supplies. It owns the paper and ink, rents the printer and borrowed the cutter.",
+    "policy": "Cover includes items the shop owns or rents.",
     "options": [
       {
         "label": "Paper cutter",
@@ -192,7 +195,7 @@
       {
         "label": "Ink bottles",
         "covered": true,
-        "explanation": "The shop owns the ink damaged by the leak.",
+        "explanation": "The shop owns the damaged ink.",
         "art": "/assets/questions/print-shop-d.jpg"
       }
     ]
@@ -201,8 +204,8 @@
     "id": "cancelled-flight",
     "image": "/assets/questions/cancelled-flight.jpg",
     "imageDescription": "An overnight business travel delay",
-    "question": "Fog strands a business traveller overnight. The airline pays for the room and part of dinner. The traveller pays for a taxi and breakfast. Which costs qualify?",
-    "policy": "Cover pays the share of meals, transport and lodging left after airline payments.",
+    "question": "Fog delays a flight overnight. The airline pays for the room and half of dinner. You pay the rest.",
+    "policy": "Claim only the costs the airline did not pay.",
     "options": [
       {
         "label": "Dinner",
@@ -234,8 +237,8 @@
     "id": "missing-suitcase",
     "image": "/assets/questions/missing-suitcase.jpg",
     "imageDescription": "A missing bag on a work trip",
-    "question": "A traveller packs shirts, jeans and a jacket. At check-in, the jacket comes out and shoes go in. The airline loses the bag. What’s covered?",
-    "policy": "Cover applies to belongings inside the bag when the airline accepts it.",
+    "question": "You pack shirts, jeans and a jacket. You swap the jacket for shoes. The airline loses the bag.",
+    "policy": "Only items in the bag at check-in are covered.",
     "options": [
       {
         "label": "Shirts",
@@ -267,8 +270,8 @@
     "id": "parking-dent",
     "image": "/assets/questions/parking-dent.jpg",
     "imageDescription": "A collision involving a company car",
-    "question": "A company car had a dented boot and a freshly repaired door. A collision scratches that door and cracks the bumper and mirror. Which repairs qualify?",
-    "policy": "Cover pays for damage caused by this collision, including damage to repaired parts.",
+    "question": "A car already has a boot dent. A crash cracks the mirror and bumper and scratches a repaired door.",
+    "policy": "Only damage from this crash is covered.",
     "options": [
       {
         "label": "Boot dent",
@@ -294,14 +297,15 @@
         "explanation": "The mirror cracked in this collision.",
         "art": "/assets/questions/parking-dent-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "hotel-bags",
     "image": "/assets/questions/hotel-bags.jpg",
     "imageDescription": "Missing luggage at a conference hotel",
-    "question": "Bags vanish at a hotel. The guest room and staff room were locked. Staff watched the luggage desk but left the lobby open and unattended. Which locations qualify?",
-    "policy": "Bags are covered in locked rooms or at a staffed luggage desk.",
+    "question": "Hotel bags go missing. Both rooms were locked. Staff watched the luggage desk. The lobby was open and empty.",
+    "policy": "Bags must be in a locked room or at a staffed luggage desk.",
     "options": [
       {
         "label": "Guest room",
@@ -333,8 +337,8 @@
     "id": "roadside-rescue",
     "image": "/assets/questions/roadside-rescue.jpg",
     "imageDescription": "A breakdown on a delivery run",
-    "question": "A company car breaks down. A mechanic comes out and fits a new belt. The car still won’t start, so a truck tows it to a garage. Which charges qualify?",
-    "policy": "Cover pays for the call-out, roadside labour and towing. It excludes spare parts.",
+    "question": "A car breaks down. A mechanic fits a new belt, but the car still needs a tow.",
+    "policy": "Roadside help covers services and towing. You pay for parts.",
     "options": [
       {
         "label": "Call-out fee",
@@ -366,8 +370,8 @@
     "id": "island-trip",
     "image": "/assets/questions/island-trip.jpg",
     "imageDescription": "A team retreat cut short",
-    "question": "A storm cuts a retreat short. The hotel offers a discount next time. The boat operator offers a free repeat trip. The hike and cooking class are lost. What’s covered?",
-    "policy": "Missed bookings qualify unless a full refund or free replacement is offered.",
+    "question": "A storm ends a retreat. The hotel offers a discount. Only the boat trip has a free replacement.",
+    "policy": "Missed bookings qualify unless fully refunded or replaced for free.",
     "options": [
       {
         "label": "Hotel stay",
@@ -399,8 +403,8 @@
     "id": "flower-shop",
     "image": "/assets/questions/flower-shop.jpg",
     "imageDescription": "Water damage at a florist",
-    "question": "A leak ruins a florist’s stock. A hotel paid in full for lilies and left a deposit on roses. The orchids and marigolds are unsold. What’s covered?",
-    "policy": "Flowers stay covered until the florist receives full payment for them.",
+    "question": "A leak ruins flowers. The lilies are fully paid for. The roses have a deposit. The rest are unsold.",
+    "policy": "Flowers stay covered until the shop gets full payment.",
     "options": [
       {
         "label": "Lilies",
@@ -432,8 +436,8 @@
     "id": "busy-baker",
     "image": "/assets/questions/busy-baker.jpg",
     "imageDescription": "Keeping a bakery open after a fire",
-    "question": "After a fire, a bakery hires a van, rents a temporary kitchen and pays overtime to keep trading. Rent on its closed shop continues. Which bills qualify?",
-    "policy": "Cover pays extra expenses needed to keep trading after the fire.",
+    "question": "After a fire, a bakery rents a kitchen, hires a van and pays overtime. The old rent continues.",
+    "policy": "Cover pays extra costs needed to keep trading after the fire.",
     "options": [
       {
         "label": "Overtime pay",
@@ -465,8 +469,8 @@
     "id": "dry-cleaners",
     "image": "/assets/questions/dry-cleaners.jpg",
     "imageDescription": "A leak at the dry cleaner’s",
-    "question": "A leak soaks a sari and shirt being cleaned, a blazer awaiting pickup and a suit on loan for display. Which garments qualify?",
-    "policy": "Cover protects customer garments from drop-off until collection.",
+    "question": "A leak soaks a sari and shirt being cleaned, a blazer ready for pickup and a suit lent for display.",
+    "policy": "Customers’ clothes are covered from drop-off to pickup.",
     "options": [
       {
         "label": "Sari",
@@ -498,8 +502,8 @@
     "id": "cafe-power",
     "image": "/assets/questions/cafe-power.jpg",
     "imageDescription": "A café loses power",
-    "question": "A café loses power. Milk and fresh cream turn sour and ice cream melts. The team found spoiled yoghurt during an earlier check. Which losses qualify?",
-    "policy": "Cover pays for stock that spoils because a power cut stops refrigeration.",
+    "question": "Yoghurt spoils before a power cut. The cut spoils the milk, fresh cream and ice cream.",
+    "policy": "Cover pays for food spoiled by the power cut.",
     "options": [
       {
         "label": "Milk",
@@ -525,14 +529,15 @@
         "explanation": "The fresh cream spoiled when refrigeration stopped.",
         "art": "/assets/questions/cafe-power-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "missing-parcels",
     "image": "/assets/questions/missing-parcels.jpg",
     "imageDescription": "Parcels missing at an office",
-    "question": "Parcels vanish. Reception signed for the projector. The courier has only a photo for the headphones, a scan for the monitor and a note for the phone. What’s covered?",
-    "policy": "Transit cover ends only when someone at the office signs for the parcel.",
+    "question": "Parcels vanish. The office signed for the projector. The courier has only a photo, scan or note for the rest.",
+    "policy": "Delivery cover ends when the office signs for a parcel.",
     "options": [
       {
         "label": "Projector",
@@ -543,19 +548,19 @@
       {
         "label": "Headphones",
         "covered": true,
-        "explanation": "A delivery photo alone does not count as a signature.",
+        "explanation": "The office never signed for the headphones.",
         "art": "/assets/questions/missing-parcels-b.jpg"
       },
       {
         "label": "Desk phone",
         "covered": true,
-        "explanation": "The courier’s note cannot replace a signed receipt.",
+        "explanation": "The office never signed for the desk phone.",
         "art": "/assets/questions/missing-parcels-c.jpg"
       },
       {
         "label": "Monitor",
         "covered": true,
-        "explanation": "A courier status update alone cannot replace the office signature.",
+        "explanation": "The office never signed for the monitor.",
         "art": "/assets/questions/missing-parcels-d.jpg"
       }
     ]
@@ -564,8 +569,8 @@
     "id": "phone-shop",
     "image": "/assets/questions/phone-shop.jpg",
     "imageDescription": "A break-in at a phone shop",
-    "question": "A phone shop is burgled. The new, used and display phones were all priced for sale. Staff kept the counter phone for shop calls. What’s covered?",
-    "policy": "Stock cover protects goods offered for sale, even if already in use.",
+    "question": "Thieves take all the phones. Even the display model was for sale. The counter phone was for staff calls.",
+    "policy": "Stock cover includes phones offered for sale.",
     "options": [
       {
         "label": "Display model",
@@ -591,14 +596,15 @@
         "explanation": "The shop offered the used phone for resale.",
         "art": "/assets/questions/phone-shop-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "venue-change",
     "image": "/assets/questions/venue-change.jpg",
     "imageDescription": "An event moves indoors",
-    "question": "Rain moves a reception indoors. The hall has working speakers and faulty lights. It lacks chairs and flowers. Which items can the organiser claim to move?",
-    "policy": "Cover pays to move items the replacement venue cannot supply in working order.",
+    "question": "Rain moves a party indoors. The hall has working speakers, broken lights and no chairs or flowers.",
+    "policy": "Cover pays to move items the hall cannot provide in working order.",
     "options": [
       {
         "label": "Chairs",
@@ -630,8 +636,8 @@
     "id": "charity-concert",
     "image": "/assets/questions/charity-concert.jpg",
     "imageDescription": "Equipment damage during a concert",
-    "question": "A guitar falls during soundcheck. A stand hits the keyboard and amplifier during the show. The violin cracked in rehearsal before soundcheck. What’s covered?",
-    "policy": "Accidental damage cover runs from the start of soundcheck until the show ends.",
+    "question": "A violin cracks before soundcheck. A guitar falls at soundcheck. A stand hits the keyboard and amp during the show.",
+    "policy": "Cover starts at soundcheck and ends with the show.",
     "options": [
       {
         "label": "Electric guitar",
@@ -663,8 +669,8 @@
     "id": "falling-sign",
     "image": "/assets/questions/falling-sign.jpg",
     "imageDescription": "A sign falls at a trade fair",
-    "question": "A trade fair sign falls onto the hall’s light and screen, a visitor’s phone and an exhibitor’s table. The organiser rented only the screen. What’s covered?",
-    "policy": "Cover pays for damage to other people’s property unless the organiser rented it.",
+    "question": "A sign hits a hall light and screen, a visitor’s phone and a stall table. Only the screen was rented.",
+    "policy": "Cover includes damage to others’ property unless you rented it.",
     "options": [
       {
         "label": "Hall light",
@@ -696,8 +702,8 @@
     "id": "outdoor-film",
     "image": "/assets/questions/outdoor-film.jpg",
     "imageDescription": "An outdoor screening runs late",
-    "question": "Wind delays a screening. The film plays in full. A recorded greeting replaces the live interview. The quiz and music are cancelled. What qualifies?",
-    "policy": "Cover pays for cancelled programme items, even if a recording is shown instead.",
+    "question": "Wind delays a film, but it plays in full. A recording replaces the live interview. The quiz and music are cancelled.",
+    "policy": "Cancelled events qualify even if a recording plays instead.",
     "options": [
       {
         "label": "Film screening",
@@ -729,8 +735,8 @@
     "id": "sports-day",
     "image": "/assets/questions/sports-day.jpg",
     "imageDescription": "Storm damage at a company sports day",
-    "question": "Rain damages company bats and nets, plus borrowed mats and cones. The company promised to replace damaged mats only. Which items qualify?",
-    "policy": "Cover includes company equipment and borrowed gear the company must replace.",
+    "question": "Rain ruins company bats and nets, plus borrowed mats and cones. Only the mats must be replaced under the loan.",
+    "policy": "Cover includes company gear and borrowed items you must replace.",
     "options": [
       {
         "label": "Cricket bats",
@@ -762,8 +768,8 @@
     "id": "festival-stall",
     "image": "/assets/questions/festival-stall.jpg",
     "imageDescription": "A food festival closes early",
-    "question": "A storm shuts a food stall. The team opened the juice and made sandwiches and fruit cups. Only the biscuits are sealed. Which losses qualify?",
-    "policy": "Cover pays for items the supplier won’t take back. It accepts only sealed packs.",
+    "question": "A storm shuts a food stall. The juice is open, the food is freshly made and the biscuits are sealed.",
+    "policy": "The supplier takes back sealed packs. Cover pays for the rest.",
     "options": [
       {
         "label": "Sandwiches",
@@ -795,8 +801,8 @@
     "id": "broken-laptop",
     "image": "/assets/questions/broken-laptop.jpg",
     "imageDescription": "A design studio loses its files",
-    "question": "A spill destroys a laptop’s files. It held a typed menu, a poster scan and a digital flyer. The logo exists only on paper. What can the studio claim to recreate?",
-    "policy": "Cover pays to recreate work lost from the laptop, including scanned files.",
+    "question": "A laptop fails. It held the menu, flyer and a scan of the poster. The logo was only on paper.",
+    "policy": "Cover pays to recreate lost computer files, including scans.",
     "options": [
       {
         "label": "Logo sketch",
@@ -822,14 +828,15 @@
         "explanation": "The scan was a digital file even though the poster began on paper.",
         "art": "/assets/questions/broken-laptop-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "shop-orders",
     "image": "/assets/questions/shop-orders.jpg",
     "imageDescription": "Damaged orders from an online shop",
-    "question": "Goods arrive damaged. A vase and cushion travelled in padded boxes, a glass lamp in a plain box and a shawl in a bag. Which items qualify?",
-    "policy": "Goods are covered in transit. Glass and ceramics need a padded box to qualify.",
+    "question": "Goods arrive damaged. The vase and cushion had padded boxes, the glass lamp a plain box and the shawl a bag.",
+    "policy": "All goods qualify, but glass and ceramics need padded boxes.",
     "options": [
       {
         "label": "Ceramic vase",
@@ -861,8 +868,8 @@
     "id": "bike-roof",
     "image": "/assets/questions/bike-roof.jpg",
     "imageDescription": "A hire bike falls from a roof rack",
-    "question": "A rental bike falls from a car roof rack. The bell and lights were clipped on, the basket bolted on and the pump inside the car. What’s covered?",
-    "policy": "Cover includes accessories attached to the bike at the time of the fall.",
+    "question": "A bike falls from a roof rack. The bell and lights were clipped on, the basket bolted on and the pump inside the car.",
+    "policy": "Cover includes gear attached to the bike when it fell.",
     "options": [
       {
         "label": "Bell",
@@ -877,7 +884,7 @@
         "art": "/assets/questions/bike-roof-b.jpg"
       },
       {
-        "label": "Bike lights",
+        "label": "Lights",
         "covered": true,
         "explanation": "The lights were clipped on, even though they could be removed.",
         "art": "/assets/questions/bike-roof-c.jpg"
@@ -888,14 +895,15 @@
         "explanation": "The pump was inside the car when the bike fell.",
         "art": "/assets/questions/bike-roof-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "dentist",
     "image": "/assets/questions/dentist.jpg",
     "imageDescription": "An accident on a work trip",
-    "question": "A fall on a work trip chips a tooth. At a cleaning booked earlier, the dentist examines the chip, takes an X-ray and repairs it. Which charges qualify?",
-    "policy": "The travel policy covers dental care needed because of the accident.",
+    "question": "A fall chips a tooth. At a routine cleaning booked earlier, the dentist checks, X-rays and fixes the tooth.",
+    "policy": "Only care needed because of the fall is covered.",
     "options": [
       {
         "label": "Tooth repair",
@@ -921,14 +929,15 @@
         "explanation": "The dentist examined the chipped tooth because of the fall.",
         "art": "/assets/questions/dentist-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   },
   {
     "id": "missing-coats",
     "image": "/assets/questions/missing-coats.jpg",
     "imageDescription": "Missing garments at a conference",
-    "question": "At a conference, staff take navy and red coats at the desk and a trench coat at the door. A guest hangs an orange jacket on a rail. All go missing. What’s covered?",
-    "policy": "The venue covers garments handed to staff, even away from the cloakroom.",
+    "question": "Coats go missing. Staff took the navy and red coats at the desk and the trench coat at the door. A guest hung up the jacket.",
+    "policy": "Cover starts when a guest hands a garment to staff.",
     "options": [
       {
         "label": "Navy coat",
@@ -939,7 +948,7 @@
       {
         "label": "Orange jacket",
         "covered": false,
-        "explanation": "The guest used the rail without handing the jacket to staff.",
+        "explanation": "The guest hung up the jacket without handing it to staff.",
         "art": "/assets/questions/missing-coats-b.jpg"
       },
       {
@@ -960,8 +969,8 @@
     "id": "lost-keys",
     "image": "/assets/questions/lost-keys.jpg",
     "imageDescription": "Stolen keys at a serviced apartment",
-    "question": "A thief takes an apartment’s front door and letterbox keys. The door key also opens the garage. The gate key stays in the office. Which locks qualify?",
-    "policy": "Cover pays to change any lock a stolen key can open.",
+    "question": "Thieves take the front door and letterbox keys. The door key also opens the garage. The gate has its own key.",
+    "policy": "Cover pays to change locks the stolen keys can open.",
     "options": [
       {
         "label": "Garden gate",
@@ -987,6 +996,7 @@
         "explanation": "The thief took the key to the front door.",
         "art": "/assets/questions/lost-keys-d.jpg"
       }
-    ]
+    ],
+    "easy": true
   }
 ]
