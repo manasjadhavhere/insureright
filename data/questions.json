@@ -3,114 +3,117 @@
     "id": "home-break-in",
     "image": "/assets/questions/home-break-in.jpg",
     "imageDescription": "A break-in at a home office",
-    "question": "A thief takes the work laptop and camera, a phone used for work and home, and a tablet used only for films.",
-    "policy": "Work devices are covered, even if also used at home.",
+    "question": "A thief took your work laptop and camera. You also lost a phone you use for work and family calls, and a tablet you use only to watch films.",
+    "policy": "Any device you use for work is covered, even if you also use it for personal tasks.",
     "options": [
       {
         "label": "Phone",
         "covered": true,
-        "explanation": "The phone qualifies because it is used for work as well as family calls.",
+        "explanation": "You use the phone for work calls as well as personal calls.",
         "art": "/assets/questions/home-break-in-a.jpg"
       },
       {
         "label": "Laptop",
         "covered": true,
-        "explanation": "The designer uses the laptop on client projects.",
+        "explanation": "You use the laptop for work.",
         "art": "/assets/questions/home-break-in-b.jpg"
       },
       {
         "label": "Camera",
         "covered": true,
-        "explanation": "The camera is used for client work.",
+        "explanation": "You use the camera for work.",
         "art": "/assets/questions/home-break-in-c.jpg"
       },
       {
         "label": "Tablet",
         "covered": false,
-        "explanation": "The family tablet was used only for personal tasks.",
+        "explanation": "You only used the tablet to watch films.",
         "art": "/assets/questions/home-break-in-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three stolen devices are covered?"
   },
   {
     "id": "flooded-flat",
     "image": "/assets/questions/flooded-flat.jpg",
     "imageDescription": "Flood damage in a serviced flat",
-    "question": "A flat floods. Only the window bench is built into the wall.",
-    "policy": "Cover includes furniture you can move without changing the flat.",
+    "question": "A flood damaged the furniture in your flat. You can move the bookcase, dining table and wardrobe, but the window bench is built into the wall.",
+    "policy": "Your policy covers furniture you can take out without damaging the flat.",
     "options": [
       {
         "label": "Bookcase",
         "covered": true,
-        "explanation": "The bookcase stands on its own and lifts out intact.",
+        "explanation": "You can carry the bookcase out without damaging the flat.",
         "art": "/assets/questions/flooded-flat-a.jpg"
       },
       {
         "label": "Window bench",
         "covered": false,
-        "explanation": "Removing the built-in bench would alter the wall.",
+        "explanation": "Removing the built-in bench would damage the wall.",
         "art": "/assets/questions/flooded-flat-b.jpg"
       },
       {
         "label": "Dining table",
         "covered": true,
-        "explanation": "The table can be moved without any building work.",
+        "explanation": "The dining table can be moved without any building work.",
         "art": "/assets/questions/flooded-flat-c.jpg"
       },
       {
         "label": "Wardrobe",
         "covered": true,
-        "explanation": "The wardrobe rolls out without altering the flat.",
+        "explanation": "The wardrobe can be moved without damaging the flat.",
         "art": "/assets/questions/flooded-flat-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three pieces of furniture are covered?"
   },
   {
     "id": "bedroom-rain",
     "image": "/assets/questions/bedroom-rain.jpg",
     "imageDescription": "Storm damage in a hotel room",
-    "question": "Rain hits the desk through an open window. It soaks the rest through a hole the storm made.",
-    "policy": "Rain must enter through a gap caused by the storm.",
+    "question": "A storm tore a hole in a hotel roof. Rain poured through it onto the bed, lamp and rug. The desk got wet because a window had been left open.",
+    "policy": "The policy covers damage from rain that came in through a hole made by the storm.",
     "options": [
       {
         "label": "Bed",
         "covered": true,
-        "explanation": "Water from the torn roof soaked the bed.",
+        "explanation": "Rain reached the bed through the hole in the roof.",
         "art": "/assets/questions/bedroom-rain-a.jpg"
       },
       {
         "label": "Lamp",
         "covered": true,
-        "explanation": "The splash came from rain that entered through the roof.",
+        "explanation": "Water from the damaged roof soaked the lamp.",
         "art": "/assets/questions/bedroom-rain-b.jpg"
       },
       {
         "label": "Rug",
         "covered": true,
-        "explanation": "Rain entering through the damaged roof soaked the rug.",
+        "explanation": "Rain from the hole in the roof soaked the rug.",
         "art": "/assets/questions/bedroom-rain-c.jpg"
       },
       {
         "label": "Desk",
         "covered": false,
-        "explanation": "Rain came through a window that was already open.",
+        "explanation": "The window was already open when the rain came in.",
         "art": "/assets/questions/bedroom-rain-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three items are covered for rain damage?"
   },
   {
     "id": "moving-day",
     "image": "/assets/questions/moving-day.jpg",
     "imageDescription": "A restaurant changes premises",
-    "question": "A restaurant packs cups and jars. Movers repack the jars and pack the rest. Everything breaks.",
-    "policy": "Breakage is covered if the movers did the final packing.",
+    "question": "When a restaurant moved, its staff packed the teacups and jars. The movers repacked the jars and packed the bowls and plates. Everything broke on the way.",
+    "policy": "The policy covers items the movers packed or repacked before the journey.",
     "options": [
       {
         "label": "Teacups",
         "covered": false,
-        "explanation": "The restaurant did the final packing for the cups.",
+        "explanation": "The restaurant packed the teacups and the movers never repacked them.",
         "art": "/assets/questions/moving-day-a.jpg"
       },
       {
@@ -122,190 +125,196 @@
       {
         "label": "Glass jars",
         "covered": true,
-        "explanation": "The movers repacked the jars, so they did the final packing.",
+        "explanation": "The movers repacked the jars after the restaurant packed them.",
         "art": "/assets/questions/moving-day-c.jpg"
       },
       {
         "label": "Dinner plates",
         "covered": true,
-        "explanation": "The movers packed the plates before transport.",
+        "explanation": "The movers packed the plates before the move.",
         "art": "/assets/questions/moving-day-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three items can the restaurant claim for?"
   },
   {
     "id": "kitchen-smoke",
     "image": "/assets/questions/kitchen-smoke.jpg",
     "imageDescription": "Smoke damage in a catering kitchen",
-    "question": "Smoke stains the cupboards and walls. The ceiling smells of smoke. Only the tiles are clean.",
-    "policy": "Cover pays to remove smoke stains and smells.",
+    "question": "A kitchen fire left smoke stains on the cupboards and walls. The ceiling still smells of smoke. The tiles are clean and undamaged.",
+    "policy": "The policy pays to clean or repaint surfaces affected by smoke stains or smells.",
     "options": [
       {
         "label": "Clean cupboards",
         "covered": true,
-        "explanation": "Cleaning removes the smoke stains from the cupboards.",
+        "explanation": "Cleaning removes the smoke left on the cupboards.",
         "art": "/assets/questions/kitchen-smoke-a.jpg"
       },
       {
         "label": "Paint walls",
         "covered": true,
-        "explanation": "The walls need repainting to cover the smoke stains.",
+        "explanation": "The fire left stains on the walls that need fresh paint.",
         "art": "/assets/questions/kitchen-smoke-b.jpg"
       },
       {
         "label": "Replace tiles",
         "covered": false,
-        "explanation": "The tiles are clean and have no smoke damage.",
+        "explanation": "The fire left the tiles undamaged.",
         "art": "/assets/questions/kitchen-smoke-c.jpg"
       },
       {
         "label": "Clean ceiling",
         "covered": true,
-        "explanation": "Removing the ceiling’s smoke smell qualifies even without a visible stain.",
+        "explanation": "Cleaning removes the smoke smell from the ceiling.",
         "art": "/assets/questions/kitchen-smoke-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three jobs will the policy pay for?"
   },
   {
     "id": "print-shop",
     "image": "/assets/questions/print-shop.jpg",
     "imageDescription": "A burst pipe at a print shop",
-    "question": "A leak ruins a print shop’s supplies. It owns the paper and ink, rents the printer and borrowed the cutter.",
-    "policy": "Cover includes items the shop owns or rents.",
+    "question": "A burst pipe damaged a print shop’s equipment and supplies. The shop owned the paper and ink, rented the printer and borrowed a cutter for free.",
+    "policy": "The policy covers water damage to items the shop owns or pays to rent.",
     "options": [
       {
         "label": "Paper cutter",
         "covered": false,
-        "explanation": "The shop borrowed the cutter without owning or leasing it.",
+        "explanation": "The cutter was on loan to the shop free of charge.",
         "art": "/assets/questions/print-shop-a.jpg"
       },
       {
         "label": "Print paper",
         "covered": true,
-        "explanation": "The paper is stock owned by the shop.",
+        "explanation": "The print shop owned the paper.",
         "art": "/assets/questions/print-shop-b.jpg"
       },
       {
         "label": "Printer",
         "covered": true,
-        "explanation": "The printer qualifies under the shop’s lease.",
+        "explanation": "The shop paid rent for the printer.",
         "art": "/assets/questions/print-shop-c.jpg"
       },
       {
         "label": "Ink bottles",
         "covered": true,
-        "explanation": "The shop owns the damaged ink.",
+        "explanation": "The shop owned the ink that the water ruined.",
         "art": "/assets/questions/print-shop-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three damaged items are covered?"
   },
   {
     "id": "cancelled-flight",
     "image": "/assets/questions/cancelled-flight.jpg",
     "imageDescription": "An overnight business travel delay",
-    "question": "Fog delays a flight overnight. The airline pays for the room and half of dinner. You pay the rest.",
-    "policy": "Claim only the costs the airline did not pay.",
+    "question": "Fog delayed your flight overnight. The airline paid for your room and half the dinner bill. You paid the other half, plus the taxi fare and breakfast.",
+    "policy": "The policy covers your share of meal, hotel and travel costs caused by the delay.",
     "options": [
       {
         "label": "Dinner",
         "covered": true,
-        "explanation": "The part of dinner left after the airline payment qualifies.",
+        "explanation": "You can claim the half of the dinner bill you paid.",
         "art": "/assets/questions/cancelled-flight-a.jpg"
       },
       {
         "label": "Hotel room",
         "covered": false,
-        "explanation": "The airline paid the full room bill.",
+        "explanation": "The airline paid the full cost of your room.",
         "art": "/assets/questions/cancelled-flight-b.jpg"
       },
       {
         "label": "Taxi ride",
         "covered": true,
-        "explanation": "The traveller paid the transfer cost during the delay.",
+        "explanation": "You paid the whole taxi fare during the delay.",
         "art": "/assets/questions/cancelled-flight-c.jpg"
       },
       {
         "label": "Breakfast",
         "covered": true,
-        "explanation": "The airline did not reimburse breakfast during the delay.",
+        "explanation": "You paid for breakfast while waiting for your flight.",
         "art": "/assets/questions/cancelled-flight-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three costs can you still claim?"
   },
   {
     "id": "missing-suitcase",
     "image": "/assets/questions/missing-suitcase.jpg",
     "imageDescription": "A missing bag on a work trip",
-    "question": "You pack shirts, jeans and a jacket. You swap the jacket for shoes. The airline loses the bag.",
-    "policy": "Only items in the bag at check-in are covered.",
+    "question": "You packed shirts, jeans and a jacket for a work trip. Before checking in your bag, you took out the jacket and put in your shoes. The airline lost the bag.",
+    "policy": "The policy covers items inside the bag when you handed it to the airline.",
     "options": [
       {
         "label": "Shirts",
         "covered": true,
-        "explanation": "The shirts stayed in the bag at check-in.",
+        "explanation": "The shirts stayed in the bag when you checked it in.",
         "art": "/assets/questions/missing-suitcase-a.jpg"
       },
       {
         "label": "Shoes",
         "covered": true,
-        "explanation": "The shoes went into the bag before the airline took it.",
+        "explanation": "You put the shoes in before handing over the bag.",
         "art": "/assets/questions/missing-suitcase-b.jpg"
       },
       {
         "label": "Jeans",
         "covered": true,
-        "explanation": "The jeans were still packed when the airline took the bag.",
+        "explanation": "The jeans were still in the bag at check-in.",
         "art": "/assets/questions/missing-suitcase-c.jpg"
       },
       {
         "label": "Jacket",
         "covered": false,
-        "explanation": "The jacket came out before the bag was checked in.",
+        "explanation": "You took the jacket out before checking in the bag.",
         "art": "/assets/questions/missing-suitcase-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three items can you claim for?"
   },
   {
     "id": "parking-dent",
     "image": "/assets/questions/parking-dent.jpg",
     "imageDescription": "A collision involving a company car",
-    "question": "A car already has a boot dent. A crash cracks the mirror and bumper and scratches a repaired door.",
-    "policy": "Only damage from this crash is covered.",
+    "question": "Your company car already had a dent in the boot. A crash cracked the bumper and a mirror. It also scratched a door that had just been repaired.",
+    "policy": "The policy covers any new damage caused by this crash, even to a repaired part.",
     "options": [
       {
         "label": "Boot dent",
         "covered": false,
-        "explanation": "The boot was already dented before the collision.",
+        "explanation": "The dent was there before this crash.",
         "art": "/assets/questions/parking-dent-a.jpg"
       },
       {
         "label": "Bumper crack",
         "covered": true,
-        "explanation": "The collision caused the crack in the bumper.",
+        "explanation": "The bumper cracked in this crash.",
         "art": "/assets/questions/parking-dent-b.jpg"
       },
       {
         "label": "Door scratch",
         "covered": true,
-        "explanation": "The door had been repaired before it was scratched again.",
+        "explanation": "The crash caused a new scratch after the door was repaired.",
         "art": "/assets/questions/parking-dent-c.jpg"
       },
       {
         "label": "Mirror crack",
         "covered": true,
-        "explanation": "The mirror cracked in this collision.",
+        "explanation": "The mirror cracked in this crash.",
         "art": "/assets/questions/parking-dent-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three repairs will the policy pay for?"
   },
   {
     "id": "hotel-bags",
     "image": "/assets/questions/hotel-bags.jpg",
     "imageDescription": "Missing luggage at a conference hotel",
-    "question": "Hotel bags go missing. Both rooms were locked. Staff watched the luggage desk. The lobby was open and empty.",
-    "policy": "Bags must be in a locked room or at a staffed luggage desk.",
+    "question": "Bags were stolen from a hotel. The guest room and staff room were locked. Staff watched the luggage desk but left the lobby open and unattended.",
+    "policy": "Bags are covered inside a locked room or at a luggage desk watched by staff.",
     "options": [
       {
         "label": "Guest room",
@@ -316,194 +325,200 @@
       {
         "label": "Luggage desk",
         "covered": true,
-        "explanation": "Staff were looking after bags at the luggage desk.",
+        "explanation": "Staff were watching the luggage desk.",
         "art": "/assets/questions/hotel-bags-b.jpg"
       },
       {
         "label": "Lobby",
         "covered": false,
-        "explanation": "The open lobby had no staff looking after the bags.",
+        "explanation": "The lobby was open and nobody was looking after the bags there.",
         "art": "/assets/questions/hotel-bags-c.jpg"
       },
       {
         "label": "Staff room",
         "covered": true,
-        "explanation": "The staff room was locked, even though guests do not use it.",
+        "explanation": "The staff room was locked too.",
         "art": "/assets/questions/hotel-bags-d.jpg"
       }
-    ]
+    ],
+    "ask": "In which three locations were the bags covered?"
   },
   {
     "id": "roadside-rescue",
     "image": "/assets/questions/roadside-rescue.jpg",
     "imageDescription": "A breakdown on a delivery run",
-    "question": "A car breaks down. A mechanic fits a new belt, but the car still needs a tow.",
-    "policy": "Roadside help covers services and towing. You pay for parts.",
+    "question": "When your car broke down, you paid a mechanic to visit and fit a new belt. You also paid for the belt itself and a tow to the garage.",
+    "policy": "The policy covers roadside services and towing. You pay for spare parts.",
     "options": [
       {
-        "label": "Call-out fee",
+        "label": "Mechanic’s visit",
         "covered": true,
-        "explanation": "The call-out fee pays for help at the breakdown site.",
+        "explanation": "The mechanic travelled to the breakdown to help you.",
         "art": "/assets/questions/roadside-rescue-a.jpg"
       },
       {
         "label": "New belt",
         "covered": false,
-        "explanation": "The belt itself is a spare part the business must buy.",
+        "explanation": "The belt itself is a spare part.",
         "art": "/assets/questions/roadside-rescue-b.jpg"
       },
       {
-        "label": "Fitting charge",
+        "label": "Fitting the belt",
         "covered": true,
-        "explanation": "Fitting the belt is roadside labour, even though the car needed a tow.",
+        "explanation": "The mechanic’s work to fit the belt is a service.",
         "art": "/assets/questions/roadside-rescue-c.jpg"
       },
       {
         "label": "Towing fee",
         "covered": true,
-        "explanation": "The truck took the disabled car to a garage.",
+        "explanation": "The car still needed a tow after the repair attempt.",
         "art": "/assets/questions/roadside-rescue-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three charges will the policy pay for?"
   },
   {
     "id": "island-trip",
     "image": "/assets/questions/island-trip.jpg",
     "imageDescription": "A team retreat cut short",
-    "question": "A storm ends a retreat. The hotel offers a discount. Only the boat trip has a free replacement.",
-    "policy": "Missed bookings qualify unless fully refunded or replaced for free.",
+    "question": "A storm cut a team trip short. The team lost its hike and cooking class fees. The hotel offered a future discount. The boat trip was rebooked for free.",
+    "policy": "A missed booking is covered unless you get a full refund or a free replacement.",
     "options": [
       {
         "label": "Hotel stay",
         "covered": true,
-        "explanation": "The discount does not fully replace or refund the missed stay.",
+        "explanation": "A future discount only reduces the price of another stay.",
         "art": "/assets/questions/island-trip-a.jpg"
       },
       {
         "label": "Guided hike",
         "covered": true,
-        "explanation": "There was no refund or replacement for the hike.",
+        "explanation": "The team lost the hike with no refund or replacement.",
         "art": "/assets/questions/island-trip-b.jpg"
       },
       {
         "label": "Cooking class",
         "covered": true,
-        "explanation": "The cancelled class came with no replacement or refund.",
+        "explanation": "The team got no refund or replacement for the class.",
         "art": "/assets/questions/island-trip-c.jpg"
       },
       {
         "label": "Boat trip",
         "covered": false,
-        "explanation": "The operator offered the same trip again for free.",
+        "explanation": "The team got a replacement boat trip at no extra cost.",
         "art": "/assets/questions/island-trip-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three missed bookings can the team claim for?"
   },
   {
     "id": "flower-shop",
     "image": "/assets/questions/flower-shop.jpg",
     "imageDescription": "Water damage at a florist",
-    "question": "A leak ruins flowers. The lilies are fully paid for. The roses have a deposit. The rest are unsold.",
-    "policy": "Flowers stay covered until the shop gets full payment.",
+    "question": "A leak ruined a florist’s stock. A hotel had paid in full for the lilies but paid only a deposit on the roses. The orchids and marigolds were unsold.",
+    "policy": "The policy covers flowers until the customer pays the full price.",
     "options": [
       {
         "label": "Lilies",
         "covered": false,
-        "explanation": "The hotel had already paid in full for the lilies.",
+        "explanation": "The hotel had already paid the full price for the lilies.",
         "art": "/assets/questions/flower-shop-a.jpg"
       },
       {
         "label": "Roses",
         "covered": true,
-        "explanation": "A deposit leaves part of the price unpaid, so the roses still qualify.",
+        "explanation": "The deposit paid for only part of the roses.",
         "art": "/assets/questions/flower-shop-b.jpg"
       },
       {
         "label": "Orchids",
         "covered": true,
-        "explanation": "The orchids were unsold stock awaiting a buyer.",
+        "explanation": "The orchids were still for sale and no one had paid for them.",
         "art": "/assets/questions/flower-shop-c.jpg"
       },
       {
         "label": "Marigolds",
         "covered": true,
-        "explanation": "The marigolds had yet to be sold or delivered.",
+        "explanation": "The florist had yet to sell the marigolds.",
         "art": "/assets/questions/flower-shop-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three types of flowers are still covered?"
   },
   {
     "id": "busy-baker",
     "image": "/assets/questions/busy-baker.jpg",
     "imageDescription": "Keeping a bakery open after a fire",
-    "question": "After a fire, a bakery rents a kitchen, hires a van and pays overtime. The old rent continues.",
-    "policy": "Cover pays extra costs needed to keep trading after the fire.",
+    "question": "A fire closed a bakery. To keep filling orders, the owner hired a van, rented a kitchen and paid overtime. Rent on the bakery was still due.",
+    "policy": "The policy pays only the extra costs of keeping the business running after the fire.",
     "options": [
       {
         "label": "Overtime pay",
         "covered": true,
-        "explanation": "The bakery paid extra wages to fulfil orders after the fire.",
+        "explanation": "The bakery paid staff extra to finish orders after the fire.",
         "art": "/assets/questions/busy-baker-a.jpg"
       },
       {
         "label": "Kitchen rent",
         "covered": true,
-        "explanation": "The bakery needed temporary space to continue baking.",
+        "explanation": "The fire forced the bakery to rent a temporary kitchen.",
         "art": "/assets/questions/busy-baker-b.jpg"
       },
       {
         "label": "Van hire",
         "covered": true,
-        "explanation": "The bakery hired the van to keep delivering orders.",
+        "explanation": "Hiring the van was an extra cost of filling orders.",
         "art": "/assets/questions/busy-baker-c.jpg"
       },
       {
         "label": "Bakery rent",
         "covered": false,
-        "explanation": "The original rent was due even without the fire.",
+        "explanation": "The bakery owed its usual rent even before the fire.",
         "art": "/assets/questions/busy-baker-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three costs can the bakery claim?"
   },
   {
     "id": "dry-cleaners",
     "image": "/assets/questions/dry-cleaners.jpg",
     "imageDescription": "A leak at the dry cleaner’s",
-    "question": "A leak soaks a sari and shirt being cleaned, a blazer ready for pickup and a suit lent for display.",
-    "policy": "Customers’ clothes are covered from drop-off to pickup.",
+    "question": "A leak soaked clothes at a dry cleaner’s. A sari and shirt were being cleaned. A blazer was ready for pickup. A tailor had lent the suit for display.",
+    "policy": "Clothes left for cleaning are covered until the customer collects them.",
     "options": [
       {
         "label": "Sari",
         "covered": true,
-        "explanation": "The customer’s sari was still being cleaned.",
+        "explanation": "The shop was still cleaning the sari.",
         "art": "/assets/questions/dry-cleaners-a.jpg"
       },
       {
         "label": "Suit",
         "covered": false,
-        "explanation": "The suit was on display and had never been booked in for cleaning.",
+        "explanation": "The shop borrowed the suit for display only.",
         "art": "/assets/questions/dry-cleaners-b.jpg"
       },
       {
         "label": "Blazer",
         "covered": true,
-        "explanation": "The cleaned blazer was still waiting for its customer.",
+        "explanation": "The customer had yet to collect the clean blazer.",
         "art": "/assets/questions/dry-cleaners-c.jpg"
       },
       {
         "label": "Shirt",
         "covered": true,
-        "explanation": "The shirt was in the cleaner’s care when the leak occurred.",
+        "explanation": "The shirt was still being cleaned when the leak happened.",
         "art": "/assets/questions/dry-cleaners-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three garments are covered?"
   },
   {
     "id": "cafe-power",
     "image": "/assets/questions/cafe-power.jpg",
     "imageDescription": "A café loses power",
-    "question": "Yoghurt spoils before a power cut. The cut spoils the milk, fresh cream and ice cream.",
-    "policy": "Cover pays for food spoiled by the power cut.",
+    "question": "A café lost power. The milk and fresh cream turned sour and the ice cream melted. The yoghurt had already gone bad earlier that morning.",
+    "policy": "The policy pays for food that spoiled because the fridge or freezer lost power.",
     "options": [
       {
         "label": "Milk",
@@ -514,114 +529,117 @@
       {
         "label": "Ice cream",
         "covered": true,
-        "explanation": "The ice cream melted because cooling stopped.",
+        "explanation": "The ice cream melted when the freezer stopped working.",
         "art": "/assets/questions/cafe-power-b.jpg"
       },
       {
         "label": "Yoghurt",
         "covered": false,
-        "explanation": "The yoghurt had spoiled before the power cut.",
+        "explanation": "The yoghurt had gone bad before the power cut.",
         "art": "/assets/questions/cafe-power-c.jpg"
       },
       {
         "label": "Fresh cream",
         "covered": true,
-        "explanation": "The fresh cream spoiled when refrigeration stopped.",
+        "explanation": "The cream went sour when the fridge stopped working.",
         "art": "/assets/questions/cafe-power-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three items can the café claim for?"
   },
   {
     "id": "missing-parcels",
     "image": "/assets/questions/missing-parcels.jpg",
     "imageDescription": "Parcels missing at an office",
-    "question": "Parcels vanish. The office signed for the projector. The courier has only a photo, scan or note for the rest.",
-    "policy": "Delivery cover ends when the office signs for a parcel.",
+    "question": "Parcels went missing at an office. Staff signed for the projector, but the courier left the headphones, desk phone and monitor without getting a signature.",
+    "policy": "Each parcel is covered until someone at the office signs for it.",
     "options": [
       {
         "label": "Projector",
         "covered": false,
-        "explanation": "The office signed for the projector before it went missing.",
+        "explanation": "Staff signed for the projector before it went missing.",
         "art": "/assets/questions/missing-parcels-a.jpg"
       },
       {
         "label": "Headphones",
         "covered": true,
-        "explanation": "The office never signed for the headphones.",
+        "explanation": "The courier left the headphones without a signature.",
         "art": "/assets/questions/missing-parcels-b.jpg"
       },
       {
         "label": "Desk phone",
         "covered": true,
-        "explanation": "The office never signed for the desk phone.",
+        "explanation": "Nobody at the office signed for the desk phone.",
         "art": "/assets/questions/missing-parcels-c.jpg"
       },
       {
         "label": "Monitor",
         "covered": true,
-        "explanation": "The office never signed for the monitor.",
+        "explanation": "The courier left the monitor without anyone signing for it.",
         "art": "/assets/questions/missing-parcels-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three missing deliveries are still covered?"
   },
   {
     "id": "phone-shop",
     "image": "/assets/questions/phone-shop.jpg",
     "imageDescription": "A break-in at a phone shop",
-    "question": "Thieves take all the phones. Even the display model was for sale. The counter phone was for staff calls.",
-    "policy": "Stock cover includes phones offered for sale.",
+    "question": "Thieves broke into a phone shop. The new phone, used phone and display model were all for sale. Staff kept the phone at the counter for shop calls only.",
+    "policy": "The policy covers any phone the shop offers for sale, including used phones.",
     "options": [
       {
         "label": "Display model",
         "covered": true,
-        "explanation": "Customers could buy the demonstration phone.",
+        "explanation": "Customers could buy the phone on display.",
         "art": "/assets/questions/phone-shop-a.jpg"
       },
       {
         "label": "Counter phone",
         "covered": false,
-        "explanation": "The counter phone was reserved for shop calls.",
+        "explanation": "Staff kept this phone for calls and never put it up for sale.",
         "art": "/assets/questions/phone-shop-b.jpg"
       },
       {
         "label": "New phone",
         "covered": true,
-        "explanation": "The new phone was in stock for sale.",
+        "explanation": "The shop offered the new phone for sale.",
         "art": "/assets/questions/phone-shop-c.jpg"
       },
       {
         "label": "Used phone",
         "covered": true,
-        "explanation": "The shop offered the used phone for resale.",
+        "explanation": "Customers could buy the used phone too.",
         "art": "/assets/questions/phone-shop-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three stolen phones are covered?"
   },
   {
     "id": "venue-change",
     "image": "/assets/questions/venue-change.jpg",
     "imageDescription": "An event moves indoors",
-    "question": "Rain moves a party indoors. The hall has working speakers, broken lights and no chairs or flowers.",
-    "policy": "Cover pays to move items the hall cannot provide in working order.",
+    "question": "Rain forced an outdoor reception into a hall. The hall had working speakers, but its lights were broken. The organisers had to bring chairs and flowers.",
+    "policy": "The policy pays to move items the hall can’t supply in working order.",
     "options": [
       {
         "label": "Chairs",
         "covered": true,
-        "explanation": "The replacement venue had no seating available.",
+        "explanation": "The organisers had to bring their own chairs.",
         "art": "/assets/questions/venue-change-a.jpg"
       },
       {
         "label": "Flowers",
         "covered": true,
-        "explanation": "The replacement venue could not supply the flowers.",
+        "explanation": "The hall could not supply the flowers.",
         "art": "/assets/questions/venue-change-b.jpg"
       },
       {
         "label": "Lights",
         "covered": true,
-        "explanation": "The hall’s lights were faulty, so replacements were needed.",
+        "explanation": "The hall’s lights were broken, so the organisers needed other lights.",
         "art": "/assets/questions/venue-change-c.jpg"
       },
       {
@@ -630,124 +648,128 @@
         "explanation": "The hall already had working speakers.",
         "art": "/assets/questions/venue-change-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three items will the policy pay to move?"
   },
   {
     "id": "charity-concert",
     "image": "/assets/questions/charity-concert.jpg",
     "imageDescription": "Equipment damage during a concert",
-    "question": "A violin cracks before soundcheck. A guitar falls at soundcheck. A stand hits the keyboard and amp during the show.",
-    "policy": "Cover starts at soundcheck and ends with the show.",
+    "question": "A violin cracked before the soundcheck and a guitar broke during it. Later, a stand fell on the keyboard and amplifier during the concert.",
+    "policy": "The policy covers accidents from the start of the soundcheck until the concert ends.",
     "options": [
       {
         "label": "Electric guitar",
         "covered": true,
-        "explanation": "Cover had started when the guitar fell during soundcheck.",
+        "explanation": "The guitar broke after the soundcheck began.",
         "art": "/assets/questions/charity-concert-a.jpg"
       },
       {
         "label": "Keyboard",
         "covered": true,
-        "explanation": "The stand struck the keyboard during the insured performance.",
+        "explanation": "The falling stand damaged the keyboard during the concert.",
         "art": "/assets/questions/charity-concert-b.jpg"
       },
       {
         "label": "Violin",
         "covered": false,
-        "explanation": "The violin cracked in rehearsal before cover began.",
+        "explanation": "The violin cracked before the soundcheck began.",
         "art": "/assets/questions/charity-concert-c.jpg"
       },
       {
         "label": "Amplifier",
         "covered": true,
-        "explanation": "The amplifier was damaged while the show was in progress.",
+        "explanation": "The amplifier was damaged while the concert was in progress.",
         "art": "/assets/questions/charity-concert-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three damaged items are covered?"
   },
   {
     "id": "falling-sign",
     "image": "/assets/questions/falling-sign.jpg",
     "imageDescription": "A sign falls at a trade fair",
-    "question": "A sign hits a hall light and screen, a visitor’s phone and a stall table. Only the screen was rented.",
-    "policy": "Cover includes damage to others’ property unless you rented it.",
+    "question": "A sign fell at a trade fair. It damaged the hall’s light and screen, a visitor’s phone and a stall owner’s table. The organiser rented only the screen.",
+    "policy": "The policy covers damage to items owned by others unless the organiser rented them.",
     "options": [
       {
         "label": "Hall light",
         "covered": true,
-        "explanation": "The hall owns the light and the organiser did not rent it.",
+        "explanation": "The light belonged to the hall and the organiser didn’t rent it.",
         "art": "/assets/questions/falling-sign-a.jpg"
       },
       {
         "label": "Hall screen",
         "covered": false,
-        "explanation": "The organiser rented the screen, so the rental exclusion applies.",
+        "explanation": "The organiser rented the screen from the hall.",
         "art": "/assets/questions/falling-sign-b.jpg"
       },
       {
         "label": "Mobile phone",
         "covered": true,
-        "explanation": "The visitor owned the phone and the organiser never rented it.",
+        "explanation": "The phone belonged to a visitor and wasn’t rented by the organiser.",
         "art": "/assets/questions/falling-sign-c.jpg"
       },
       {
-        "label": "Exhibit table",
+        "label": "Stall table",
         "covered": true,
-        "explanation": "The exhibitor owns the table damaged by the sign.",
+        "explanation": "The table belonged to the stall owner and was never rented out.",
         "art": "/assets/questions/falling-sign-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three items can the organiser claim for?"
   },
   {
     "id": "outdoor-film",
     "image": "/assets/questions/outdoor-film.jpg",
     "imageDescription": "An outdoor screening runs late",
-    "question": "Wind delays a film, but it plays in full. A recording replaces the live interview. The quiz and music are cancelled.",
-    "policy": "Cancelled events qualify even if a recording plays instead.",
+    "question": "Strong winds delayed an outdoor film, but it played in full. A recording replaced the live interview. The organisers cancelled the quiz and live music.",
+    "policy": "The policy covers cancelled events, even if a recording replaces a live session.",
     "options": [
       {
         "label": "Film screening",
         "covered": false,
-        "explanation": "The film ran in full despite the delay.",
+        "explanation": "The whole film was shown after the delay.",
         "art": "/assets/questions/outdoor-film-a.jpg"
       },
       {
         "label": "Live interview",
         "covered": true,
-        "explanation": "The recorded greeting did not deliver the promised live interview.",
+        "explanation": "The live interview was cancelled even though a recording was shown.",
         "art": "/assets/questions/outdoor-film-b.jpg"
       },
       {
         "label": "Quiz",
         "covered": true,
-        "explanation": "The scheduled quiz was cancelled because of the delay.",
+        "explanation": "The organisers cancelled the quiz because of the wind.",
         "art": "/assets/questions/outdoor-film-c.jpg"
       },
       {
         "label": "Live music",
         "covered": true,
-        "explanation": "The music performance never took place.",
+        "explanation": "The live performance never took place.",
         "art": "/assets/questions/outdoor-film-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three parts of the programme are covered?"
   },
   {
     "id": "sports-day",
     "image": "/assets/questions/sports-day.jpg",
     "imageDescription": "Storm damage at a company sports day",
-    "question": "Rain ruins company bats and nets, plus borrowed mats and cones. Only the mats must be replaced under the loan.",
-    "policy": "Cover includes company gear and borrowed items you must replace.",
+    "question": "Rain ruined the company’s bats and nets as well as some borrowed mats and cones. The company had promised to replace only the mats if damaged.",
+    "policy": "The policy covers equipment the company owns or has agreed to replace if damaged.",
     "options": [
       {
         "label": "Cricket bats",
         "covered": true,
-        "explanation": "The company owns the bats.",
+        "explanation": "The company owned the bats.",
         "art": "/assets/questions/sports-day-a.jpg"
       },
       {
         "label": "Floor mats",
         "covered": true,
-        "explanation": "The agreement makes the company responsible for replacing the mats.",
+        "explanation": "The company agreed to replace the borrowed mats if damaged.",
         "art": "/assets/questions/sports-day-b.jpg"
       },
       {
@@ -759,122 +781,126 @@
       {
         "label": "Practice nets",
         "covered": true,
-        "explanation": "The nets are the company’s own equipment.",
+        "explanation": "The company owned the nets.",
         "art": "/assets/questions/sports-day-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three items can the company claim for?"
   },
   {
     "id": "festival-stall",
     "image": "/assets/questions/festival-stall.jpg",
     "imageDescription": "A food festival closes early",
-    "question": "A storm shuts a food stall. The juice is open, the food is freshly made and the biscuits are sealed.",
-    "policy": "The supplier takes back sealed packs. Cover pays for the rest.",
+    "question": "A storm closed a food stall early. The team had made sandwiches and fruit cups and opened the juice. The biscuits were still in their sealed packet.",
+    "policy": "The supplier accepts only sealed packs. The policy covers items you cannot return.",
     "options": [
       {
         "label": "Sandwiches",
         "covered": true,
-        "explanation": "The stall prepared the sandwiches, so they cannot go back as sealed stock.",
+        "explanation": "The stall made the sandwiches, so they cannot go back in a sealed pack.",
         "art": "/assets/questions/festival-stall-a.jpg"
       },
       {
         "label": "Fruit cups",
         "covered": true,
-        "explanation": "The freshly prepared fruit cups cannot be returned to the supplier.",
+        "explanation": "The team had already prepared the fruit cups.",
         "art": "/assets/questions/festival-stall-b.jpg"
       },
       {
         "label": "Juice",
         "covered": true,
-        "explanation": "The opened juice no longer meets the supplier’s return terms.",
+        "explanation": "The supplier will refuse the opened juice.",
         "art": "/assets/questions/festival-stall-c.jpg"
       },
       {
         "label": "Biscuits",
         "covered": false,
-        "explanation": "The supplier will take back the sealed biscuits.",
+        "explanation": "The supplier will take back the sealed packet.",
         "art": "/assets/questions/festival-stall-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three items can the stall claim for?"
   },
   {
     "id": "broken-laptop",
     "image": "/assets/questions/broken-laptop.jpg",
     "imageDescription": "A design studio loses its files",
-    "question": "A laptop fails. It held the menu, flyer and a scan of the poster. The logo was only on paper.",
-    "policy": "Cover pays to recreate lost computer files, including scans.",
+    "question": "A designer lost all the files on a laptop after a coffee spill. The menu, flyer and poster scan were saved there. The logo was still a sketch on paper.",
+    "policy": "The policy pays to recreate lost computer files, including scanned copies.",
     "options": [
       {
         "label": "Logo sketch",
         "covered": false,
-        "explanation": "The logo existed only on paper, so no digital file was lost.",
+        "explanation": "The sketch was only on paper, so no logo file was lost.",
         "art": "/assets/questions/broken-laptop-a.jpg"
       },
       {
         "label": "Menu",
         "covered": true,
-        "explanation": "The typed menu was stored on the damaged laptop.",
+        "explanation": "The menu was saved on the damaged laptop.",
         "art": "/assets/questions/broken-laptop-b.jpg"
       },
       {
         "label": "Flyer",
         "covered": true,
-        "explanation": "The studio lost the digital flyer in the spill.",
+        "explanation": "The spill destroyed the saved flyer.",
         "art": "/assets/questions/broken-laptop-c.jpg"
       },
       {
         "label": "Poster scan",
         "covered": true,
-        "explanation": "The scan was a digital file even though the poster began on paper.",
+        "explanation": "The scanned poster was a file on the laptop.",
         "art": "/assets/questions/broken-laptop-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three projects will the policy pay to recreate?"
   },
   {
     "id": "shop-orders",
     "image": "/assets/questions/shop-orders.jpg",
     "imageDescription": "Damaged orders from an online shop",
-    "question": "Goods arrive damaged. The vase and cushion had padded boxes, the glass lamp a plain box and the shawl a bag.",
-    "policy": "All goods qualify, but glass and ceramics need padded boxes.",
+    "question": "A delivery arrived damaged. The ceramic vase and cushion were in padded boxes. The glass lamp was in a box without padding. The shawl was in a bag.",
+    "policy": "The policy covers delivery damage. Glass and ceramic items must be in padded boxes.",
     "options": [
       {
         "label": "Ceramic vase",
         "covered": true,
-        "explanation": "The ceramic vase travelled in a padded box.",
+        "explanation": "The shop used the required padded box for the vase.",
         "art": "/assets/questions/shop-orders-a.jpg"
       },
       {
         "label": "Glass lamp",
         "covered": false,
-        "explanation": "The glass lamp needed padding and travelled in a plain box.",
+        "explanation": "The glass lamp needed a padded box. Its box had no padding.",
         "art": "/assets/questions/shop-orders-b.jpg"
       },
       {
         "label": "Shawl",
         "covered": true,
-        "explanation": "A mailing bag is acceptable for a soft textile.",
+        "explanation": "A fabric shawl can travel in a bag.",
         "art": "/assets/questions/shop-orders-c.jpg"
       },
       {
         "label": "Cushion",
         "covered": true,
-        "explanation": "The cushion is a soft item and its padded box meets the packing rule.",
+        "explanation": "The cushion was covered in transit and arrived in a padded box.",
         "art": "/assets/questions/shop-orders-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three damaged items are covered?"
   },
   {
     "id": "bike-roof",
     "image": "/assets/questions/bike-roof.jpg",
     "imageDescription": "A hire bike falls from a roof rack",
-    "question": "A bike falls from a roof rack. The bell and lights were clipped on, the basket bolted on and the pump inside the car.",
-    "policy": "Cover includes gear attached to the bike when it fell.",
+    "question": "A bike fell off a car’s roof rack. The bell and lights were clipped to the bike and the basket was bolted to it. The pump was inside the car.",
+    "policy": "The policy covers accessories attached to the bike when it fell.",
     "options": [
       {
         "label": "Bell",
         "covered": true,
-        "explanation": "The clip held the bell on the bike when it fell.",
+        "explanation": "The bell was clipped to the bike.",
         "art": "/assets/questions/bike-roof-a.jpg"
       },
       {
@@ -886,7 +912,7 @@
       {
         "label": "Lights",
         "covered": true,
-        "explanation": "The lights were clipped on, even though they could be removed.",
+        "explanation": "The lights were clipped on when the bike fell.",
         "art": "/assets/questions/bike-roof-c.jpg"
       },
       {
@@ -896,53 +922,55 @@
         "art": "/assets/questions/bike-roof-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three accessories are covered?"
   },
   {
     "id": "dentist",
     "image": "/assets/questions/dentist.jpg",
     "imageDescription": "An accident on a work trip",
-    "question": "A fall chips a tooth. At a routine cleaning booked earlier, the dentist checks, X-rays and fixes the tooth.",
-    "policy": "Only care needed because of the fall is covered.",
+    "question": "You chipped a tooth before a routine dental cleaning. During the visit, the dentist also examined the chipped tooth, took an X-ray and repaired it.",
+    "policy": "The policy pays only for dental care you needed because of the accident.",
     "options": [
       {
         "label": "Tooth repair",
         "covered": true,
-        "explanation": "The dentist repaired the chip caused by the fall.",
+        "explanation": "The dentist repaired the chip caused by the accident.",
         "art": "/assets/questions/dentist-a.jpg"
       },
       {
         "label": "Dental X-ray",
         "covered": true,
-        "explanation": "The X-ray was needed to assess the new injury.",
+        "explanation": "The X-ray helped the dentist check the injury.",
         "art": "/assets/questions/dentist-b.jpg"
       },
       {
         "label": "Cleaning",
         "covered": false,
-        "explanation": "The routine cleaning was booked before the accident.",
+        "explanation": "The routine cleaning was already planned before you chipped the tooth.",
         "art": "/assets/questions/dentist-c.jpg"
       },
       {
-        "label": "Injury exam",
+        "label": "Tooth exam",
         "covered": true,
-        "explanation": "The dentist examined the chipped tooth because of the fall.",
+        "explanation": "The dentist examined the tooth to assess the damage.",
         "art": "/assets/questions/dentist-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three dental charges are covered?"
   },
   {
     "id": "missing-coats",
     "image": "/assets/questions/missing-coats.jpg",
     "imageDescription": "Missing garments at a conference",
-    "question": "Coats go missing. Staff took the navy and red coats at the desk and the trench coat at the door. A guest hung up the jacket.",
-    "policy": "Cover starts when a guest hands a garment to staff.",
+    "question": "Coats went missing at a conference. Staff took the navy and red coats at the desk and the trench coat at the door. A guest hung up the orange jacket.",
+    "policy": "Clothes are covered once a guest hands them to staff, anywhere at the venue.",
     "options": [
       {
         "label": "Navy coat",
         "covered": true,
-        "explanation": "Staff accepted the navy coat before it went missing.",
+        "explanation": "Staff accepted the navy coat at the desk.",
         "art": "/assets/questions/missing-coats-a.jpg"
       },
       {
@@ -954,49 +982,51 @@
       {
         "label": "Trench coat",
         "covered": true,
-        "explanation": "The handover at the door counts because staff took the coat.",
+        "explanation": "Staff took the trench coat at the door.",
         "art": "/assets/questions/missing-coats-c.jpg"
       },
       {
         "label": "Red coat",
         "covered": true,
-        "explanation": "The red coat was handed to the conference team.",
+        "explanation": "The guest handed the red coat to staff at the desk.",
         "art": "/assets/questions/missing-coats-d.jpg"
       }
-    ]
+    ],
+    "ask": "Which three missing garments are covered?"
   },
   {
     "id": "lost-keys",
     "image": "/assets/questions/lost-keys.jpg",
     "imageDescription": "Stolen keys at a serviced apartment",
-    "question": "Thieves take the front door and letterbox keys. The door key also opens the garage. The gate has its own key.",
-    "policy": "Cover pays to change locks the stolen keys can open.",
+    "question": "A thief took your front door key and your letterbox key. The front door key also opens the garage. You still have the separate key to the garden gate.",
+    "policy": "The policy pays to change any lock that a stolen key can open.",
     "options": [
       {
         "label": "Garden gate",
         "covered": false,
-        "explanation": "The separate garden gate key stayed on site.",
+        "explanation": "The separate key to the garden gate is still with you.",
         "art": "/assets/questions/lost-keys-a.jpg"
       },
       {
         "label": "Letterbox",
         "covered": true,
-        "explanation": "The letterbox key was stolen.",
+        "explanation": "The thief took the letterbox key.",
         "art": "/assets/questions/lost-keys-b.jpg"
       },
       {
         "label": "Garage",
         "covered": true,
-        "explanation": "The stolen front door key also unlocks the garage.",
+        "explanation": "The stolen front door key also opens the garage.",
         "art": "/assets/questions/lost-keys-c.jpg"
       },
       {
         "label": "Front door",
         "covered": true,
-        "explanation": "The thief took the key to the front door.",
+        "explanation": "The thief took the key to your front door.",
         "art": "/assets/questions/lost-keys-d.jpg"
       }
     ],
-    "easy": true
+    "easy": true,
+    "ask": "Which three locks will the policy pay to change?"
   }
 ]
