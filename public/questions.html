@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Question selection · Insure Right</title>
+  <link rel="icon" href="/favicon.png">
+  <link rel="stylesheet" href="/questions.css">
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <img src="/logo.png" alt="Insure Right" width="192" height="64">
+      <h1>Choose questions</h1>
+      <p id="intro">Loading the question bank…</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <fieldset disabled>
+      <div class="tools">
+        <input type="search" placeholder="Search scenarios or cards" aria-label="Search scenarios or cards">
+        <select aria-label="Filter questions">
+          <option value="all">All questions</option>
+          <option value="on">Selected</option>
+          <option value="off">Excluded</option>
+        </select>
+        <button id="all">Select all</button>
+        <button id="none">Clear all</button>
+      </div>
+      <div id="list"></div>
+      <p id="empty" hidden>No questions match this view.</p>
+    </fieldset>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div aria-live="polite"><strong id="count"></strong><span id="notice" role="status"></span></div>
+      <button id="reload" hidden>Reload</button>
+      <button id="undo" disabled>Undo changes</button>
+      <button id="save" disabled>Save selection</button>
+    </div>
+  </footer>
+  <script src="/questions.js"></script>
+</body>
+</html>

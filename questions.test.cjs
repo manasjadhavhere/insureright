@@ -1,0 +1,46 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const os=require('node:os');
+const localStore=require('./lib/local-store');
+const {update}=require('./lib/store');
+const questions=require('./api/questions');
+
+test('the shared pool survives reopening, applies only to new deals and rejects stale or invalid saves',async t=>{
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'ir-pool-'));
+  const file=path.join(dir,'test.sqlite');
+  let store=localStore(file);
+  t.after(()=>{store.close();fs.rmSync(dir,{recursive:true,force:true});});
+  async function request(body,status=200){
+    let code=200,data;
+    await questions({method:body?'POST':'GET',headers:{'content-type':'application/json'},app:{locals:{store}},body},
+      {setHeader(){},status(n){code=n;return this;},json(result){data=result;}});
+    assert.equal(code,status);
+    return data;
+  }
+  const original=await request();
+  assert.equal(original.ids.length,30);
+  assert.equal(original.minimum,7);
+  assert.ok(original.questions.every(q=>q.cards.length===4 && q.title && !q.options));
+  const first=original.ids.slice(0,7),second=original.ids.slice(-7);
+  for(const ids of [[],first.slice(1),[...first,first[0]],[...first,'unknown'],null]){
+    await request({revision:null,ids},400);
+  }
+  const saved=await request({revision:null,ids:first});
+  await request({revision:null,ids:second},409);
+  store.close();
+  store=localStore(file);
+  assert.deepEqual((await request()).ids,first);
+  const join=()=>update(store,{event:'join',name:'Player'});
+  const {g}=await join();
+  const idsOf=game=>game.questions.map(q=>q.id).sort();
+  assert.deepEqual(idsOf(g),[...first].sort());
+  const changed=await request({revision:saved.revision,ids:second});
+  const started=await update(store,{event:'start',token:g.token});
+  assert.deepEqual(idsOf(started.g),idsOf(g));
+  await update(store,{event:'reset',operator:true});
+  assert.deepEqual(idsOf((await join()).g),[...second].sort());
+  await request({revision:changed.revision,ids:original.ids});
+  assert.deepEqual((await request()).ids,original.ids);
+});

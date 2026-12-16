@@ -6,6 +6,8 @@ app.use(express.json({limit:'4kb'}));
 app.locals.store=require('./lib/local-store')(process.env.RESULTS_DB);
 app.post('/api/game',require('./api/game'));
 app.get('/api/results',require('./api/results'));
+app.all('/api/questions',require('./api/questions'));
+app.get('/questions',(req,res)=>res.sendFile(path.join(__dirname,'public/questions.html')));
 app.get('/results',(req,res)=>res.sendFile(path.join(__dirname,'public/results.html')));
 app.get('/api/qr',require('./api/qr'));
 app.use('/assets',express.static(path.join(__dirname,'assets')));

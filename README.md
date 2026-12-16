@@ -2,6 +2,14 @@
 
 A two-screen, single-player booth game. A phone reconnects using a token in its browser's local storage. The server keeps the game state and results across browser sessions.
 
+## Choosing questions
+
+Open **/questions** on the event deployment. Anyone with the link can change the shared selection. All 30 scenarios start selected. Expand a scenario to see the question, policy and four cards. Search and filters change the view only. **Select all** and **Clear all** apply to the entire bank.
+
+Choose at least seven questions and press **Save selection**. Each new player draws seven different questions from the saved list when they join. Changes leave the current player’s questions and scores untouched. If another editor has saved a newer list, reload before editing again. The selection persists in the existing Redis database on Vercel or in SQLite for a local venue.
+
+The numbered scenarios in the Word answer guide match the order on **/questions**.
+
 ## Event results
 
 Open **/results** on the same deployment as the event. Anyone with the link can read player names, scores and start times. The page opens on today in India time. Pick another date or use **Winners only** to see just the perfect scores. Results refresh every 30 seconds while visible. Select **Refresh** for an immediate update.
