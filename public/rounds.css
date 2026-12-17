@@ -67,3 +67,5 @@
   .earned{grid-row:1;grid-column:3}
   .reason-list{font-size:16px}
 }
+.brief,.accepted,.phone-policy,.recap,.answer b{overflow-wrap:anywhere}
+.answer b{max-width:100%}

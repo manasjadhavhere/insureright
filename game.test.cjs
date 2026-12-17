@@ -3,6 +3,66 @@ const bank=require('./data/questions.json');const tmp=path.join(__dirname,'data'
 const testEnv={...process.env,RESULTS_DB:':memory:',VERCEL:''};
 const servers=[spawn(process.execPath,['server.js'],{env:{...testEnv,PORT:'3401',PUBLIC_URL:'http://127.0.0.1:3401'}}),spawn(process.execPath,['server.js'],{env:{...testEnv,PORT:'3402',PUBLIC_URL:'http://127.0.0.1:3402',QUESTION_BANK:tmp}})];
 after(()=>{servers.forEach(s=>s.kill());fs.rmSync(tmp,{force:true})});
+test('question editor keeps selection drafts separate, protects stale edits and updates both screens',async t=>{
+  const server=spawn(process.execPath,['server.js'],{env:{...testEnv,PORT:'3403',PUBLIC_URL:'http://127.0.0.1:3403'}});
+  t.after(()=>server.kill());
+  await ready(3403);
+  const root='http://127.0.0.1:3403';
+  const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});
+  t.after(()=>browser.close());
+  const page=await browser.newPage(),other=await browser.newPage({viewport:{width:320,height:568}});
+  const errors=[];
+  for(const tab of [page,other]){
+    tab.setDefaultTimeout(6500);
+    tab.on('pageerror',err=>errors.push(err.message));
+    await tab.goto(root+'/questions');
+    await tab.locator('article').first().waitFor();
+    assert.equal(await tab.locator('.edit').count(),30);
+    assert.ok(await tab.locator('article input').first().isDisabled());
+  }
+  await page.locator('#none').click();
+  assert.equal(await page.locator('article input:checked').count(),1);
+  for(let i=1;i<=6;i++)await page.locator('article label').nth(i).click();
+  await page.locator('.edit').first().click();
+  const field=name=>page.locator('#edit-form [name="'+name+'"]');
+  await field('card0').fill(' laptop ');
+  await page.locator('#save-edit').click();
+  await page.getByText('Use a different name for each card.').waitFor();
+  const text={title:'Maya at home',question:'Maya lost her devices. She only used her camera for work.',
+    ask:'Which items can Maya claim?',policy:'Cover includes items used for fun & games.',card0:'Mobile phone'};
+  for(const [k,v] of Object.entries(text))await field(k).fill(v);
+  await page.locator('#save-edit').click();
+  await page.locator('dialog').waitFor({state:'hidden'});
+  assert.equal(await page.locator('article input:checked').count(),7);
+  assert.equal((await (await page.request.get(root+'/api/questions')).json()).ids.length,30);
+  await page.locator('#save').click();
+  await page.getByText('Saved for the next game.').waitFor();
+  await other.locator('.edit').first().click();
+  await other.locator('[name=title]').fill('Stale title');
+  await other.locator('#save-edit').click();
+  await other.locator('#edit-error').getByText(/changed elsewhere/).waitFor();
+  await other.locator('#cancel-edit').click();
+  await other.locator('#reload').click();
+  await other.locator('article').first().waitFor();
+  assert.equal(await other.locator('article input:checked').count(),7);
+  await other.locator('[type=search]').fill(text.card0);
+  assert.equal(await other.locator('article:visible').count(),1);
+  const {browser:game,phone,display}=await setup(3403);
+  t.after(()=>game.close());
+  await display.locator('.brief h1').getByText(text.question).waitFor();
+  assert.equal(await display.locator('.ask').textContent(),text.ask);
+  assert.equal(await phone.locator('.phone-policy span').textContent(),text.policy);
+  await phone.locator('.answer').getByText(text.card0).waitFor();
+  await other.locator('.edit').first().click();
+  assert.ok(await other.locator('.edit-body').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  await other.locator('#restore').click();
+  await other.locator('#save-edit').click();
+  await other.locator('dialog').waitFor({state:'hidden'});
+  assert.equal((await (await page.request.get(root+'/api/questions')).json()).questions[0].title,bank[0].title);
+  await phone.reload();
+  await phone.locator('.answer').getByText(text.card0).waitFor();
+  assert.deepEqual(errors,[]);
+});
 async function ready(port){for(let i=0;i<60;i++){try{let r=await fetch(`http://127.0.0.1:${port}/display`);if(r.ok)return}catch{} await new Promise(r=>setTimeout(r,100))}throw Error('server failed')}
 async function setup(port){await ready(port);const browser=await chromium.launch({headless:true,executablePath:'C:/Program Files/Google/Chrome/Application/chrome.exe'});const display=await browser.newPage({viewport:{width:1920,height:1080}});const phone=await browser.newPage({viewport:{width:360,height:640},isMobile:true,hasTouch:true}); display.setDefaultTimeout(5000); phone.setDefaultTimeout(5000);await display.goto(`http://127.0.0.1:${port}/display`);await phone.goto(`http://127.0.0.1:${port}/play`);await display.getByText('Scan to play').waitFor();assert.equal(await display.locator('img[src="/api/qr"]').count(),1);
   await phone.locator('#name').waitFor();

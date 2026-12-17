@@ -4,11 +4,15 @@ A two-screen, single-player booth game. A phone reconnects using a token in its 
 
 ## Choosing questions
 
-Open **/questions** on the event deployment. Anyone with the link can change the shared selection. All 30 scenarios start selected. Expand a scenario to see the question, policy and four cards. Search and filters change the view only. **Select all** and **Clear all** apply to the entire bank.
+Open **/questions** on the event deployment. Anyone with the link can edit wording and change the shared selection. All 30 scenarios start selected. Expand a scenario to see the question, policy and four cards. Search and filters change the view only. **Select all** and **Clear optional** apply to the entire bank.
 
-Choose at least seven questions and press **Save selection**. Each new player draws seven different questions from the saved list when they join. Changes leave the current player’s questions and scores untouched. If another editor has saved a newer list, reload before editing again. The selection persists in the existing Redis database on Vercel or in SQLite for a local venue.
+Maya’s break-in always opens the game, even for a list saved before the change. Choose at least six more questions and press **Save selection**. Each new player draws six different questions after Maya. Games already in progress keep their original questions and scores.
 
-The [scenario review and answer key](Insure-Right-Scenarios-Final.docx) follows the order on **/questions**. Six scenarios are marked Moderate. The A–D labels refer to the review layout. Players see the same cards in shuffled order.
+Choose **Edit** to change a title, scenario, question, policy or card name. Keep the meaning consistent with the card pictures, correct answers and explanations, which stay fixed. **Save question** publishes just that question for future games. It leaves unsaved checkbox changes alone. To revert an edited question, choose **Restore original wording**, then **Save question**.
+
+Edits and selections persist together in the existing Redis database on Vercel or in SQLite for a local venue. If another editor saves first, copy any draft wording you want to keep and reload to see the latest changes.
+
+The [scenario review and answer key](Insure-Right-Scenarios-Final.docx) contains the original wording in the order on **/questions**. Six scenarios are marked Moderate. The A–D labels refer to the review layout. Players see the same cards in shuffled order.
 
 ## Event results
 
@@ -25,7 +29,7 @@ On Vercel, the game and results API share the same configured Redis store. Resul
 3. Set **OPERATOR_PIN** to a private staff PIN for hosted resets. Optionally set **GAME_KEY** to a unique identifier if multiple booths or projects share the database. Default preview keys are isolated from production. Leave **PUBLIC_URL** unset to generate the QR for the deployment being visited.
 4. Deploy or redeploy after setting variables. Open the production domain at **/display**, enable fullscreen, and scan the QR from a separate phone. Both devices need internet access. Check that the timer agrees, a drop plays through the display speakers, and a timeout deals the next round.
 
-Hosted sessions use atomic Redis updates. Both browsers poll the same game endpoint. The seven rounds allow 60, 50, 45, 40, 35, 30 and 25 seconds. The first two come from the easier scenarios. Each round ends with three distinct picks or a timeout. The result stays visible for 3.5 seconds after three picks and 2.8 seconds after a timeout. The next question starts automatically. The player can also advance from the result screen.
+Hosted sessions use atomic Redis updates. Both browsers poll the same game endpoint. The seven rounds allow 60, 50, 45, 40, 35, 30 and 25 seconds. After Maya, the game chooses another easy scenario if available. Each round ends with three distinct picks or a timeout. The result stays visible for 3.5 seconds after three picks and 2.8 seconds after a timeout. The next question starts automatically. The player can also advance from the result screen.
 
 The instructions screen releases the booth two minutes after joining if the player has not started. Once play begins, only the round and result timers apply. If a join response is lost, keep the same phone tab open so it can recover the session on its next successful poll.
 

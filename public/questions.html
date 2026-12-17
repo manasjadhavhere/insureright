@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
-  <title>Question selection · Insure Right</title>
+  <title>Manage questions · Insure Right</title>
   <link rel="icon" href="/favicon.png">
   <link rel="stylesheet" href="/questions.css">
 </head>
@@ -12,7 +12,7 @@
   <header>
     <div class="wrap">
       <img src="/logo.png" alt="Insure Right" width="192" height="64">
-      <h1>Choose questions</h1>
+      <h1>Manage questions</h1>
       <p id="intro">Loading the question bank…</p>
     </div>
   </header>
@@ -26,7 +26,7 @@
           <option value="off">Excluded</option>
         </select>
         <button id="all">Select all</button>
-        <button id="none">Clear all</button>
+        <button id="none">Clear optional</button>
       </div>
       <div id="list"></div>
       <p id="empty" hidden>No questions match this view.</p>
@@ -36,10 +36,33 @@
     <div class="wrap">
       <div aria-live="polite"><strong id="count"></strong><span id="notice" role="status"></span></div>
       <button id="reload" hidden>Reload</button>
-      <button id="undo" disabled>Undo changes</button>
+      <button id="undo" disabled>Undo selection</button>
       <button id="save" disabled>Save selection</button>
     </div>
   </footer>
+  <dialog id="edit-dialog" aria-labelledby="edit-heading">
+    <form id="edit-form">
+      <div class="edit-header">
+        <img alt="" width="76" height="52">
+        <div><h2 id="edit-heading">Edit question</h2><p>Changes apply to new games.</p></div>
+      </div>
+      <div class="edit-body">
+        <label>Title<input name="title" required></label>
+        <label>Scenario<textarea name="question" rows="3" required></textarea></label>
+        <label>Question<input name="ask" required></label>
+        <label>Policy<textarea name="policy" rows="2" required></textarea></label>
+        <h3>Card names</h3>
+        <p>Keep each name matched to its picture. Answers and review explanations stay the same.</p>
+        <div id="card-fields"></div>
+        <button type="button" id="restore">Restore original wording</button>
+      </div>
+      <div class="edit-actions">
+        <p role="alert" id="edit-error"></p>
+        <button type="button" id="cancel-edit">Cancel</button>
+        <button type="submit" id="save-edit">Save question</button>
+      </div>
+    </form>
+  </dialog>
   <script src="/questions.js"></script>
 </body>
 </html>

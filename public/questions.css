@@ -18,10 +18,13 @@ button,select,summary,label,input[type=checkbox]{cursor:pointer}
 button:hover:enabled,summary:hover{color:#005fc0;border-color:#005fc0}
 button:disabled{opacity:.48;cursor:default}
 #list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
-article{border-radius:12px;border:1px solid #bacde2;background:white;overflow:hidden}
+article{position:relative;border-radius:12px;border:1px solid #bacde2;background:white;overflow:hidden;overflow-wrap:anywhere}
 article:has(:not(:checked)[type=checkbox]){background:#e8edf3;border-style:dashed}
 article:has(input:focus-visible){outline:2px solid #ff751b;outline-offset:-2px}
-label{display:flex;align-items:center;gap:14px;padding:13px 15px 6px;font:22px/1.12 Arena,sans-serif}
+article label{display:flex;align-items:center;gap:14px;padding:13px 90px 6px 15px;font:22px/1.12 Arena,sans-serif}
+article label:has(input:disabled){cursor:default}
+article label:has(input:disabled) small{color:#975000}
+.edit{position:absolute;top:22px;right:14px;background:#edf5ff;border-color:#c2d9f3;color:#0b518c;padding:8px 15px}
 label img{width:90px;height:60px;object-fit:cover;border-radius:6px}
 label span{flex:1}
 small{display:block;color:#40608b;font:14px Barlow,Arial,sans-serif;margin-bottom:4px}
@@ -54,10 +57,50 @@ strong{display:block;font:23px Arena,sans-serif}
   button,input,select{padding:9px 8px;font-size:16px}
   select,footer button{flex:1;min-width:0}
   footer{padding-top:9px}
-  label{padding:10px 10px 5px;gap:10px;font-size:20px}
+  article label{padding:10px 68px 5px 10px;gap:10px;font-size:20px}
+  .edit{right:9px;top:17px;padding:8px 10px}
   label img{width:68px;height:52px}
   summary{padding-left:88px}
   main.wrap{scroll-padding-top:120px}
 }
 @media(max-height:500px){.tools{position:static}footer{position:sticky;bottom:0}main.wrap{padding-bottom:12px}}
-@media(max-width:375px){header img{width:92px}h1{font-size:25px}button,select{font-size:14px}}
+@media(max-width:375px){header img{width:92px}h1{font-size:25px}button,select{font-size:14px}.tools button{padding-inline:5px}}
+
+html:has(dialog[open]){overflow:hidden}
+dialog{border:0;border-radius:16px;padding:0;width:min(680px,96vw);max-width:none;max-height:none;color:inherit;box-shadow:0 24px 80px #00132766}
+dialog::backdrop{background:#031730ad}
+#edit-form{display:flex;flex-direction:column;max-height:94dvh}
+.edit-header,.edit-actions{display:flex;align-items:center;gap:14px;padding:14px 22px}
+.edit-header{background:#092c51;color:white;border-bottom:3px solid #ff751b}
+.edit-header img{border-radius:6px;object-fit:cover}
+h2,h3{font:28px/1.1 Arena,sans-serif;margin:0}
+h3{font-size:22px}
+.edit-header p{margin:1px 0 0;color:#d5e8ff;font-size:15px}
+.edit-body{overflow:auto;overscroll-behavior:contain;padding:18px 22px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.edit-body label{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px;color:#25486e;font:16px Barlow,sans-serif;cursor:text}
+.edit-body small{grid-area:1/2;color:#537193;font-size:13px;margin:0}
+.edit-body textarea,.edit-body input{grid-area:2/1/3/-1;min-width:0;width:100%;border-radius:7px;border:1px solid #abc1da;font:17px/1.3 Barlow,sans-serif;padding:8px 10px;color:#0b294b;resize:vertical}
+.edit-body :is(input,textarea):focus{outline:2px solid #1766ae;outline-offset:1px}
+.edit-body p{margin:-9px 0 0;font-size:15px;color:#425d7c}
+#card-fields{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px}
+#card-fields label{grid-template-columns:56px 1fr auto;column-gap:8px}
+#card-fields input{grid-column:2/-1}
+#card-fields small{grid-column:3}
+.thumb{grid-area:1/1/3/2;width:56px;aspect-ratio:1;background:#fff2d1 url('/assets/brand/illustrated-deck.jpg') 50% 50% /400% 500% no-repeat;border-radius:6px}
+#restore{justify-self:start;background:none;color:#0a578f;border:0;font-size:15px;padding:6px 0;text-decoration:underline}
+.edit-actions{justify-content:end;flex-wrap:wrap;gap:10px;border-top:1px solid #cbd9e9;background:#f5f8fc}
+#edit-error{color:#982d00;flex:1;margin:0;font-size:15px}
+#save-edit{background:#073869;color:white;border-color:#073869}
+#save-edit:hover:enabled{background:#0758ae}
+@media(max-width:600px){
+  #card-fields{grid-template-columns:minmax(0,1fr)}
+  .edit-body,.edit-header,.edit-actions{padding:12px 14px}
+  #edit-error:not(:empty){flex-basis:100%}
+  .edit-header img{width:56px;height:44px}
+  h2{font-size:23px}
+  .edit-header p{font-size:13px}
+}
+@media(max-height:480px){
+  .edit-header,.edit-actions{padding:6px 12px}
+  .edit-header img,.edit-header p{display:none}
+}
