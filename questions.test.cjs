@@ -7,6 +7,29 @@ const localStore=require('./lib/local-store');
 const {update}=require('./lib/store');
 const questions=require('./api/questions');
 
+test('the revised stories have two sentences and a single policy rule',()=>{
+  const rows=require('./data/questions.json');
+  for(const q of rows.slice(11)){
+    assert.equal(q.question.split('. ').length,2,q.id);
+    assert.equal(q.policy.split('. ').length,1,q.id);
+    assert.doesNotMatch(JSON.stringify(q),/dentist|dental|tooth/i);
+  }
+  assert.equal(rows[27].id,'delivery-van');
+});
+
+test('a previously saved seven-question selection keeps the replacement round',async t=>{
+  const store=localStore(':memory:');
+  t.after(()=>store.close());
+  const ids=require('./data/questions.json').slice(-7).map(q=>q.id);
+  const old=ids.map(id=>id==='delivery-van'?'dentist':id);
+  store.saveSelection(null,JSON.stringify({revision:'old',ids:old}));
+  let pool;
+  await questions({method:'GET',app:{locals:{store}}},{setHeader(){},json(data){pool=data;}});
+  assert.deepEqual(pool.ids,ids);
+  const {g}=await update(store,{event:'join',name:'Test'});
+  assert.deepEqual(g.questions.map(q=>q.id).sort(),ids.sort());
+});
+
 test('review deck has six moderate scenarios and unambiguous card labels',()=>{
   const rows=require('./data/questions.json');
   assert.equal(rows.filter(q=>q.moderate).length,6);

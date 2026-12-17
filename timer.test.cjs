@@ -9,8 +9,14 @@ test('every standard round has four illustrated options and reveals its exclusio
     assert.equal(new Set(q.options.map(o=>o.art)).size,4,q.id);
     assert.equal(new Set(q.options.map(o=>o.explanation)).size,4,q.id);
     for(const option of q.options){
-      assert.match(option.art,/^\/assets\/questions\/[a-z0-9-]+\.jpg$/);
-      assert.ok(fs.existsSync(path.join(__dirname,option.art)),option.art);
+      if(q.id==='delivery-van'){
+        const tiles={'Monitor':16,'Keyboard':17,'Router':18,'Arun’s laptop':19};
+        assert.equal(option.art,tiles[option.label],option.label);
+        assert.ok(fs.existsSync(path.join(__dirname,'assets/brand/illustrated-deck.jpg')));
+      }else{
+        assert.match(option.art,/^\/assets\/questions\/[a-z0-9-]+\.jpg$/);
+        assert.ok(fs.existsSync(path.join(__dirname,option.art)),option.art);
+      }
     }
     for(const omitted of q.options){
       const {g,play}=setup();

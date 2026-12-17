@@ -8,7 +8,7 @@ Open **/questions** on the event deployment. Anyone with the link can change the
 
 Choose at least seven questions and press **Save selection**. Each new player draws seven different questions from the saved list when they join. Changes leave the current player’s questions and scores untouched. If another editor has saved a newer list, reload before editing again. The selection persists in the existing Redis database on Vercel or in SQLite for a local venue.
 
-The [scenario review and answer key](Insure-Right-Scenarios-Updated.docx) follows the order on **/questions**. Six scenarios are marked Moderate. The A–D labels refer to the review layout. Players see the same cards in shuffled order.
+The [scenario review and answer key](Insure-Right-Scenarios-Final.docx) follows the order on **/questions**. Six scenarios are marked Moderate. The A–D labels refer to the review layout. Players see the same cards in shuffled order.
 
 ## Event results
 
@@ -89,7 +89,7 @@ Run `npm test` for the automated two-browser game checks. The tests use installe
 
 On Windows, install dependencies once with `npm install`, then double-click **Start Venue.cmd**. It opens the venue screen in Edge kiosk mode and starts the game server if needed. Close the kiosk with Alt+F4. For a standard browser tab, run `npm start`, open /display and click **Full screen** once on the laptop. A remote phone cannot grant fullscreen permission to a laptop browser.
 
-The 30 incident images and 120 card illustrations are local JPG files in `assets/questions/`. An option's optional `art` value selects a tile from 0 through 19. The game uses a policy seal for additional items without artwork. The event logo, title art and both font families are bundled locally.
+The 30 incident images and 116 individual card illustrations are local JPG files in `assets/questions/`. The delivery round uses the four bottom tiles of `assets/brand/illustrated-deck.jpg`, numbered 16 through 19. The event logo, title art and both font families are bundled locally.
 
 
 The player board uses separate portrait and landscape tabletop artwork and a locally bundled glass shield.

@@ -403,25 +403,25 @@
     "id": "island-trip",
     "image": "/assets/questions/island-trip.jpg",
     "imageDescription": "A team retreat cut short",
-    "question": "A storm ends Isha’s trip early. The hotel offers a future discount. The boat company offers a free trip. She loses the walk and cooking class fees.",
-    "policy": "Missed bookings are covered unless you get a full refund or a free replacement.",
+    "question": "A storm makes Isha miss a hotel night, a guided walk, a class and a boat trip. The hotel offers a discount on her next stay, but the boat company rebooks her for free.",
+    "policy": "Isha can claim for missed bookings unless she gets a free replacement.",
     "options": [
       {
         "label": "Hotel stay",
         "covered": true,
-        "explanation": "A discount on a later stay still leaves Isha out of pocket.",
+        "explanation": "A discount on a future stay does not replace the missed night for free.",
         "art": "/assets/questions/island-trip-a.jpg"
       },
       {
         "label": "Guided walk",
         "covered": true,
-        "explanation": "Isha lost the walk fee without a refund or replacement.",
+        "explanation": "Isha missed the guided walk and got no replacement.",
         "art": "/assets/questions/island-trip-b.jpg"
       },
       {
         "label": "Cooking class",
         "covered": true,
-        "explanation": "The missed cooking class was neither refunded nor replaced.",
+        "explanation": "Isha missed the cooking class and got no replacement.",
         "art": "/assets/questions/island-trip-c.jpg"
       },
       {
@@ -439,8 +439,8 @@
     "id": "flower-shop",
     "image": "/assets/questions/flower-shop.jpg",
     "imageDescription": "Water damage at a florist",
-    "question": "A leak ruins a florist’s stock. A bride reserved roses without paying. A hotel paid for the lilies. The orchids and marigolds are still for sale.",
-    "policy": "The flowers stay covered until the customer pays.",
+    "question": "A leak ruins Pia’s flowers just after a hotel pays for its lilies. A bride had reserved roses without paying, and the orchids and marigolds were unsold.",
+    "policy": "Pia’s flowers stay covered until a customer pays for them.",
     "options": [
       {
         "label": "Lilies",
@@ -467,7 +467,7 @@
         "art": "/assets/questions/flower-shop-d.jpg"
       }
     ],
-    "ask": "Which flowers are still covered?",
+    "ask": "Which flowers can Pia claim for?",
     "title": "The flower shop",
     "moderate": false
   },
@@ -475,8 +475,8 @@
     "id": "busy-baker",
     "image": "/assets/questions/busy-baker.jpg",
     "imageDescription": "Keeping a bakery open after a fire",
-    "question": "A fire shuts a bakery. The owner rents a kitchen and a van, pays staff overtime and still pays rent on the bakery.",
-    "policy": "Cover pays only for extra costs caused by the fire.",
+    "question": "A fire closes Dev’s bakery, but he still owes the usual rent. To finish his orders, he rents another kitchen, hires a van and pays his staff overtime.",
+    "policy": "Dev can claim only the extra costs caused by the fire.",
     "options": [
       {
         "label": "Staff overtime",
@@ -497,13 +497,13 @@
         "art": "/assets/questions/busy-baker-c.jpg"
       },
       {
-        "label": "Bakery rent",
+        "label": "Usual bakery rent",
         "covered": false,
         "explanation": "The bakery would have owed its usual rent even without the fire.",
         "art": "/assets/questions/busy-baker-d.jpg"
       }
     ],
-    "ask": "Which costs can the baker claim?",
+    "ask": "Which costs can Dev claim for?",
     "title": "A baker’s busy morning",
     "moderate": false
   },
@@ -511,8 +511,8 @@
     "id": "dry-cleaners",
     "image": "/assets/questions/dry-cleaners.jpg",
     "imageDescription": "A leak at the dry cleaner’s",
-    "question": "A leak soaks a sari and shirt being cleaned. In the window, a tailor’s display suit hangs beside a customer’s blazer waiting for pickup.",
-    "policy": "Customers’ clothes are covered from drop-off until pickup.",
+    "question": "A leak at the dry cleaner’s soaks a sari and a shirt in the wash. It also soaks a customer’s blazer waiting for pickup and a suit borrowed for display.",
+    "policy": "Cover starts when a customer leaves clothes for cleaning and ends at pickup.",
     "options": [
       {
         "label": "Sari",
@@ -523,7 +523,7 @@
       {
         "label": "Display suit",
         "covered": false,
-        "explanation": "The suit was on loan for the window display. Nobody left it for cleaning.",
+        "explanation": "The shop borrowed the suit for display only.",
         "art": "/assets/questions/dry-cleaners-b.jpg"
       },
       {
@@ -547,8 +547,8 @@
     "id": "cafe-power",
     "image": "/assets/questions/cafe-power.jpg",
     "imageDescription": "A café loses power",
-    "question": "The yoghurt spoils before a power cut at a café. While the power is out, the milk and fresh cream turn sour and the ice cream melts.",
-    "policy": "Cover pays for food spoiled by the power cut.",
+    "question": "A power cut stops the fridge and freezer at a café. The milk and fresh cream turn sour and the ice cream melts, but the yoghurt had already spoiled.",
+    "policy": "The café can claim for food that went bad because of the power cut.",
     "options": [
       {
         "label": "Milk",
@@ -584,31 +584,31 @@
     "id": "missing-parcels",
     "image": "/assets/questions/missing-parcels.jpg",
     "imageDescription": "Parcels missing at an office",
-    "question": "Anya asks only reception to take parcels. Reception takes the projector. A guard signs for the phone and headphones. The monitor is left on her desk. All go missing.",
-    "policy": "Cover ends when Anya or someone she chose accepts a parcel.",
+    "question": "Anya’s parcels go missing at work. The receptionist took the projector, a guard took the desk phone and headphones, and the courier left the monitor on Anya’s desk.",
+    "policy": "Cover ends only when Anya or the receptionist accepts a parcel.",
     "options": [
       {
         "label": "Projector",
         "covered": false,
-        "explanation": "Anya chose reception to accept the projector.",
+        "explanation": "Cover ended when the receptionist accepted the projector.",
         "art": "/assets/questions/missing-parcels-a.jpg"
       },
       {
         "label": "Headphones",
         "covered": true,
-        "explanation": "The guard had no permission to accept the headphones.",
+        "explanation": "The guard took the headphones, so cover continued.",
         "art": "/assets/questions/missing-parcels-b.jpg"
       },
       {
         "label": "Desk phone",
         "covered": true,
-        "explanation": "Anya did not ask the guard to accept the phone.",
+        "explanation": "The guard took the desk phone, so cover continued.",
         "art": "/assets/questions/missing-parcels-c.jpg"
       },
       {
         "label": "Monitor",
         "covered": true,
-        "explanation": "Leaving the monitor at a desk is not the same as handing it to Anya.",
+        "explanation": "Leaving the monitor on Anya’s desk did not mean she had accepted it.",
         "art": "/assets/questions/missing-parcels-d.jpg"
       }
     ],
@@ -620,11 +620,11 @@
     "id": "phone-shop",
     "image": "/assets/questions/phone-shop.jpg",
     "imageDescription": "A break-in at a phone shop",
-    "question": "Thieves take a shop’s new and used phones. Customers could also buy the display phone. Staff kept the counter phone just for shop calls.",
-    "policy": "Cover includes phones that customers can buy.",
+    "question": "Thieves take four phones from a shop. The new phone, used phone and display model were for sale, but staff kept the counter phone for shop calls.",
+    "policy": "Cover includes any phone the shop offers for sale.",
     "options": [
       {
-        "label": "Display phone",
+        "label": "Display model",
         "covered": true,
         "explanation": "Customers could buy the phone on display.",
         "art": "/assets/questions/phone-shop-a.jpg"
@@ -649,7 +649,7 @@
       }
     ],
     "easy": true,
-    "ask": "Which phones are covered?",
+    "ask": "Which phones can the shop claim for?",
     "title": "The phone shop",
     "moderate": false
   },
@@ -657,7 +657,7 @@
     "id": "venue-change",
     "image": "/assets/questions/venue-change.jpg",
     "imageDescription": "An event moves indoors",
-    "question": "Rain forces a wedding indoors. The hall has working speakers but broken lights. The family must bring its own chairs and flowers.",
+    "question": "Rain forces Mira to move her wedding into a hall. The hall has working speakers, but its lights are broken and it has no chairs or flowers.",
     "policy": "Cover pays to move anything the hall can’t supply in working order.",
     "options": [
       {
@@ -693,8 +693,8 @@
     "id": "charity-concert",
     "image": "/assets/questions/charity-concert.jpg",
     "imageDescription": "Equipment damage during a concert",
-    "question": "A violin cracks before soundcheck. A guitar breaks during soundcheck. Later, a stand falls on the keyboard and amplifier during the concert.",
-    "policy": "Cover starts when soundcheck begins and lasts until the concert ends.",
+    "question": "A violin cracks just before the band’s soundcheck and a guitar breaks during it. Later, a stand falls on the keyboard and amplifier during the concert.",
+    "policy": "Cover starts when the soundcheck begins and lasts until the concert ends.",
     "options": [
       {
         "label": "Electric guitar",
@@ -729,13 +729,13 @@
     "id": "falling-sign",
     "image": "/assets/questions/falling-sign.jpg",
     "imageDescription": "A sign falls at a trade fair",
-    "question": "A sign hits a visitor’s phone, a stall owner’s table and the hall’s light and screen. The organiser rented only the screen.",
-    "policy": "Damage to other people’s things is covered unless the organiser rented them.",
+    "question": "An organiser rents a screen from the hall for a trade fair. A sign falls and damages the screen, the hall’s light, a visitor’s phone and a stall owner’s table.",
+    "policy": "Cover includes damage to other people’s property, except items the organiser rented.",
     "options": [
       {
         "label": "Hall light",
         "covered": true,
-        "explanation": "The hall owned the light. The organiser rented only the screen.",
+        "explanation": "The hall owned the light and the organiser rented only the screen.",
         "art": "/assets/questions/falling-sign-a.jpg"
       },
       {
@@ -757,7 +757,7 @@
         "art": "/assets/questions/falling-sign-d.jpg"
       }
     ],
-    "ask": "Which damaged items are covered?",
+    "ask": "Which items can the organiser claim for?",
     "title": "A falling sign",
     "moderate": true
   },
@@ -765,8 +765,8 @@
     "id": "outdoor-film",
     "image": "/assets/questions/outdoor-film.jpg",
     "imageDescription": "An outdoor screening runs late",
-    "question": "Wind delays a film show. The film plays in full. The director waves but skips the talk. The team cancels the quiz and music.",
-    "policy": "Cover pays for parts of the programme that never took place.",
+    "question": "Wind delays an outdoor film show, but the audience sees the whole film. To finish on time, the team cancels the director’s talk, quiz and live music.",
+    "policy": "Cover pays for any part of the show that gets cancelled.",
     "options": [
       {
         "label": "Film",
@@ -777,7 +777,7 @@
       {
         "label": "Director’s talk",
         "covered": true,
-        "explanation": "The director waved but never gave the talk.",
+        "explanation": "The team cancelled the director’s talk to finish on time.",
         "art": "/assets/questions/outdoor-film-b.jpg"
       },
       {
@@ -800,9 +800,9 @@
   {
     "id": "sports-day",
     "image": "/assets/questions/sports-day.jpg",
-    "imageDescription": "Storm damage at a company sports day",
-    "question": "Rain ruins the school’s cricket bats and nets, plus borrowed mats and cones. The school promised to replace only the mats if damaged.",
-    "policy": "The policy covers school property and anything the school promised to replace.",
+    "imageDescription": "Rain at a school sports day",
+    "question": "A school borrows mats and cones for sports day but agrees to replace only the mats. Rain ruins both, along with the school’s cricket bats and nets.",
+    "policy": "Cover includes anything the school owns or has promised to replace.",
     "options": [
       {
         "label": "Cricket bats",
@@ -829,7 +829,7 @@
         "art": "/assets/questions/sports-day-d.jpg"
       }
     ],
-    "ask": "Which items are covered?",
+    "ask": "Which items can the school claim for?",
     "title": "The school sports day",
     "moderate": false
   },
@@ -837,35 +837,35 @@
     "id": "festival-stall",
     "image": "/assets/questions/festival-stall.jpg",
     "imageDescription": "A food festival closes early",
-    "question": "A storm closes a food festival. The vendor opened the juice and made sandwiches and fruit cups. The biscuits are still sealed.",
-    "policy": "Only sealed packs can go back to the supplier. Cover pays for what the vendor can’t return.",
+    "question": "A storm closes Riya’s stall just after she makes sandwiches and fruit cups. She has already opened the juice, but the biscuits are still sealed.",
+    "policy": "Riya can claim for food and drinks she has prepared or opened.",
     "options": [
       {
         "label": "Sandwiches",
         "covered": true,
-        "explanation": "The stall made the sandwiches, so they cannot go back in a sealed pack.",
+        "explanation": "Riya made the sandwiches before the stall closed.",
         "art": "/assets/questions/festival-stall-a.jpg"
       },
       {
         "label": "Fruit cups",
         "covered": true,
-        "explanation": "The team had already prepared the fruit cups.",
+        "explanation": "Riya had already prepared the fruit cups.",
         "art": "/assets/questions/festival-stall-b.jpg"
       },
       {
         "label": "Juice",
         "covered": true,
-        "explanation": "The supplier will refuse the opened juice.",
+        "explanation": "Riya had already opened the juice.",
         "art": "/assets/questions/festival-stall-c.jpg"
       },
       {
         "label": "Biscuits",
         "covered": false,
-        "explanation": "The supplier will take the biscuits back because the packet is sealed.",
+        "explanation": "The packet of biscuits was still sealed.",
         "art": "/assets/questions/festival-stall-d.jpg"
       }
     ],
-    "ask": "Which items are covered?",
+    "ask": "Which items can Riya claim for?",
     "title": "The festival food stall",
     "moderate": false
   },
@@ -873,13 +873,13 @@
     "id": "broken-laptop",
     "image": "/assets/questions/broken-laptop.jpg",
     "imageDescription": "A design studio loses its files",
-    "question": "A spill ruins a laptop. The designer typed a menu, saved a flyer and scanned a poster. Her logo sketch is still on paper.",
-    "policy": "Cover pays to rebuild work that existed as a computer file.",
+    "question": "A coffee spill destroys the files on Leela’s laptop. She had saved a menu, a flyer and a scan of a poster, but her logo was still a sketch on paper.",
+    "policy": "Cover pays to recreate work that was saved on the laptop.",
     "options": [
       {
         "label": "Logo sketch",
         "covered": false,
-        "explanation": "The logo existed only on paper, so the spill destroyed no logo file.",
+        "explanation": "Leela never saved the logo as a computer file.",
         "art": "/assets/questions/broken-laptop-a.jpg"
       },
       {
@@ -902,7 +902,7 @@
       }
     ],
     "easy": true,
-    "ask": "Which projects are covered?",
+    "ask": "Which projects can Leela claim for?",
     "title": "Files on a broken laptop",
     "moderate": false
   },
@@ -910,31 +910,31 @@
     "id": "shop-orders",
     "image": "/assets/questions/shop-orders.jpg",
     "imageDescription": "Damaged orders from an online shop",
-    "question": "Meera’s delivery arrives damaged. The ceramic vase and cushion were in padded boxes. The glass lamp was in a plain box without padding. The shawl came in a bag.",
-    "policy": "Cover includes delivery damage. Only glass and ceramic items need padded boxes.",
+    "question": "Meera’s order arrives damaged. The vase and cushion came in padded boxes, the lamp came in a box without padding and the shawl came in a bag.",
+    "policy": "Cover includes delivery damage, but glass and ceramic items need padded boxes.",
     "options": [
       {
         "label": "Ceramic vase",
         "covered": true,
-        "explanation": "The shop used the required padded box for the vase.",
+        "explanation": "The ceramic vase came in a padded box.",
         "art": "/assets/questions/shop-orders-a.jpg"
       },
       {
         "label": "Glass lamp",
         "covered": false,
-        "explanation": "The glass lamp needed a padded box, but it had no padding.",
+        "explanation": "The glass lamp needed a padded box and had none.",
         "art": "/assets/questions/shop-orders-b.jpg"
       },
       {
         "label": "Shawl",
         "covered": true,
-        "explanation": "The shawl is fabric, so it did not need a padded box.",
+        "explanation": "A fabric shawl can travel in a bag.",
         "art": "/assets/questions/shop-orders-c.jpg"
       },
       {
         "label": "Cushion",
         "covered": true,
-        "explanation": "The cushion was covered in transit and arrived in a padded box.",
+        "explanation": "The cushion is covered with or without padding.",
         "art": "/assets/questions/shop-orders-d.jpg"
       }
     ],
@@ -945,9 +945,9 @@
   {
     "id": "bike-roof",
     "image": "/assets/questions/bike-roof.jpg",
-    "imageDescription": "A hire bike falls from a roof rack",
-    "question": "Zoya’s bike falls off a roof rack. The bell and lights are clipped on, the basket is bolted on and the pump is in the car.",
-    "policy": "Cover includes gear attached to the bike when it fell.",
+    "imageDescription": "A bicycle falls off a car roof rack",
+    "question": "Zoya’s bike falls off her car’s roof rack. She clipped the bell and lights to the bike and bolted on the basket, but left the pump inside the car.",
+    "policy": "Cover includes anything attached to the bike when it fell.",
     "options": [
       {
         "label": "Bell",
@@ -980,48 +980,48 @@
     "moderate": false
   },
   {
-    "id": "dentist",
-    "image": "/assets/questions/dentist.jpg",
-    "imageDescription": "An accident on a work trip",
-    "question": "Arun chips a tooth in a fall. At a cleaning he’d already booked, the dentist checks the tooth, takes an X-ray and fixes it.",
-    "policy": "Cover pays for care Arun needs because of the fall.",
+    "id": "delivery-van",
+    "image": "/assets/questions/transit.jpg",
+    "imageDescription": "A delivery van with boxes of electronics after a crash",
+    "question": "Arun’s van crashes while he’s delivering a monitor and keyboard. He’s also returning a router for a customer and carrying his own laptop.",
+    "policy": "Cover includes goods Arun delivers or returns for customers.",
     "options": [
       {
-        "label": "Tooth repair",
+        "label": "Monitor",
         "covered": true,
-        "explanation": "The dentist repaired the chip caused by the accident.",
-        "art": "/assets/questions/dentist-a.jpg"
+        "art": 16,
+        "explanation": "Arun was delivering the monitor to a customer."
       },
       {
-        "label": "X-ray",
+        "label": "Keyboard",
         "covered": true,
-        "explanation": "The X-ray helped the dentist check the injury.",
-        "art": "/assets/questions/dentist-b.jpg"
+        "art": 17,
+        "explanation": "The keyboard was part of the customer’s order."
       },
       {
-        "label": "Cleaning",
+        "label": "Arun’s laptop",
         "covered": false,
-        "explanation": "You had booked the cleaning before you fell.",
-        "art": "/assets/questions/dentist-c.jpg"
+        "art": 19,
+        "explanation": "The laptop belonged to Arun and was not part of a customer’s order or return."
       },
       {
-        "label": "Tooth check",
+        "label": "Router",
         "covered": true,
-        "explanation": "The dentist examined the tooth to assess the damage.",
-        "art": "/assets/questions/dentist-d.jpg"
+        "art": 18,
+        "explanation": "Arun was taking the router back for a customer."
       }
     ],
     "easy": true,
-    "ask": "Which charges can Arun claim?",
-    "title": "The dentist’s bill",
+    "ask": "Which items can Arun claim for?",
+    "title": "A crash on a delivery run",
     "moderate": false
   },
   {
     "id": "missing-coats",
     "image": "/assets/questions/missing-coats.jpg",
     "imageDescription": "Missing garments at a conference",
-    "question": "Coats disappear at a conference. Staff took the navy and red coats at the desk and the trench coat at the door. A guest hung up the orange jacket.",
-    "policy": "Cover starts when a member of staff takes the coat.",
+    "question": "Four coats go missing at a conference. Staff took the navy and red coats at the desk and the trench coat at the door, but a guest hung up the orange jacket.",
+    "policy": "Cover starts when a guest hands a coat to a member of staff.",
     "options": [
       {
         "label": "Navy coat",
@@ -1056,13 +1056,13 @@
     "id": "lost-keys",
     "image": "/assets/questions/lost-keys.jpg",
     "imageDescription": "Stolen keys at a serviced apartment",
-    "question": "A thief takes the front door key and the letterbox key. The front door key also opens the garage. The garden gate has a separate key.",
-    "policy": "Cover pays to change locks the stolen keys can open.",
+    "question": "A thief takes Rina’s front door key and letterbox key. The front door key also opens the garage, but the garden gate needs a separate key that Rina still has.",
+    "policy": "The policy pays to change any lock a stolen key can open.",
     "options": [
       {
         "label": "Garden gate",
         "covered": false,
-        "explanation": "The separate key to the garden gate is still with you.",
+        "explanation": "Rina still has the separate key to the garden gate.",
         "art": "/assets/questions/lost-keys-a.jpg"
       },
       {
@@ -1080,13 +1080,13 @@
       {
         "label": "Front door",
         "covered": true,
-        "explanation": "The thief took the key to your front door.",
+        "explanation": "The thief stole Rina’s front door key.",
         "art": "/assets/questions/lost-keys-d.jpg"
       }
     ],
     "easy": true,
-    "ask": "Which locks are covered?",
-    "title": "A lost set of keys",
+    "ask": "Which locks can Rina claim for?",
+    "title": "The stolen keys",
     "moderate": false
   }
 ]
